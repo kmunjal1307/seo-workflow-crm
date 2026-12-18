@@ -1,0 +1,25 @@
+name: Daily 9:30 PM EOD Work Report
+
+on:
+  schedule:
+    # 16:00 UTC = 9:30 PM IST
+    - cron: '0 16 * * *'
+  workflow_dispatch:
+
+jobs:
+  send-eod-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Send EOD Email to Kirti
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+        run: python scripts/send_eod_report.py
