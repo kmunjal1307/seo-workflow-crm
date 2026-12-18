@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEO Operations &amp; Workflow CRM Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width:640px){ #modalBody input, #modalBody select, #modalBody textarea, #drawerBody input, #drawerBody select, #drawerBody textarea { font-size:16px; } }
+    details > summary { list-style: none; } details > summary::-webkit-details-marker { display:none; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-900 min-h-screen overflow-x-hidden">
+  <!-- App Shell -->
+  <div class="flex min-h-screen w-full max-w-full">
+    <!-- Mobile Backdrop -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-900/50 z-30 hidden lg:hidden"></div>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-[100dvh] w-64 shrink-0 bg-[#0f172a] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shadow-xl">
+      <div class="px-5 py-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-blue-600 text-white font-extrabold text-sm shadow">S</span>
+            <div>
+              <h1 class="text-sm font-bold text-white leading-tight">SEO Ops CRM</h1>
+              <p class="text-[11px] text-slate-400">Kirti • Portfolio HQ</p>
+            </div>
+          </div>
+        </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close sidebar">✕</button>
+      </div>
+
+      <div class="px-5 pt-3 pb-1 flex items-center justify-between gap-2">
+        <span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu</span>
+        <div class="flex items-center gap-1.5">
+          <button id="resetOrderBtn" class="hidden px-2 py-1 rounded-lg text-[10px] font-semibold text-slate-400 hover:text-white hover:bg-slate-800">Reset</button>
+          <button id="reorderBtn" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[10px] font-semibold text-slate-200">⇅ Reorder</button>
+        </div>
+      </div>
+      <nav id="navContainer" class="flex-1 overflow-y-auto px-3 py-2 space-y-1 scrollbar-thin"></nav>
+
+      <!-- Persistence & Backup Footer -->
+      <div class="p-3 border-t border-slate-800 space-y-2 bg-slate-950/40">
+        <div class="flex items-center justify-between px-2 text-[11px] text-slate-400">
+          <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-full bg-emerald-400"></span>Auto-saved</span>
+          <span id="lastSavedLabel">Local</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="exportBackupBtn" class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition">Export JSON</button>
+          <label class="px-2.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-semibold text-slate-200 transition text-center cursor-pointer">
+            Import JSON
+            <input id="importBackupInput" type="file" accept="application/json" class="hidden" />
+          </label>
+        </div>
+        <button id="resetDataBtn" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-700 hover:bg-rose-950/60 hover:border-rose-700 hover:text-rose-200 text-[11px] font-medium text-slate-400 transition">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Area -->
+    <div class="flex-1 flex flex-col min-w-0 w-full">
+      <!-- Top Header -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <button id="openSidebarBtn" class="lg:hidden p-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50" aria-label="Open menu">☰</button>
+          <div class="min-w-0">
+            <h2 id="pageTitle" class="text-base sm:text-lg font-bold text-slate-900 truncate">Dashboard Overview</h2>
+            <p id="pageSubtitle" class="text-[11px] sm:text-xs text-slate-500 truncate">Friday, 18 December 2026 • Active Portfolio Command Center</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-50 text-blue-700 text-xs font-semibold border border-blue-100">
+            Today: 18 Dec 2026
+          </span>
+          <button id="globalNewProjBtn" class="px-3.5 py-2 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition">+ New Project</button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main id="mainContent" class="flex-1 p-4 sm:p-6 max-w-full min-w-0"></main>
+    </div>
+  </div>
+
+  <!-- Slide-over Drawer (Project Editor) -->
+  <div id="drawerBackdrop" class="fixed inset-0 bg-slate-900/40 z-50 hidden"></div>
+  <div id="drawerPanel" class="fixed top-0 right-0 h-full w-full max-w-md bg-white z-50 shadow-2xl transform translate-x-full transition-transform duration-200 ease-out flex flex-col">
+    <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div>
+        <h3 id="drawerTitle" class="text-sm font-bold text-slate-900">Edit Project</h3>
+        <p class="text-[11px] text-slate-500">Changes automatically sync across the entire CRM</p>
+      </div>
+      <button id="drawerCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+    </div>
+    <div id="drawerBody" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs scrollbar-thin"></div>
+  </div>
+
+  <!-- Generic Modal -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center p-4">
+    <div id="modalBox" class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+        <h3 id="modalTitle" class="text-sm font-bold text-slate-900">Modal</h3>
+        <button id="modalCloseBtn" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100">✕</button>
+      </div>
+      <div id="modalBody" class="flex-1 overflow-y-auto p-5 space-y-4 text-xs scrollbar-thin"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-4 right-4 left-4 sm:left-auto z-[60] px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg transform translate-y-20 opacity-0 transition-all duration-200 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'seo_ops_crm_state_v3';
+      const TODAY_ISO = '2026-12-18';
+      const CURRENT_DATE_LABEL = 'Friday, 18 December 2026';
+      const DEFAULT_PMS = ['Kirti', 'Sam', 'Shiv', 'Steve', 'Patrick sir', 'Rupali Mam', 'Unassigned'];
+      let PM_OPTIONS = DEFAULT_PMS.slice();
+      const DEFAULT_EXECS = ['Deepak', 'Jyoti', 'Manish Singh', 'Pradhuman', 'Rajnish', 'Shahid', '(not assigned)'];
+      let EXEC_OPTIONS = DEFAULT_EXECS.slice();
+      const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+      const NAV_ITEMS = [
+        { id: 'dashboard', label: 'Dashboard Overview', icon: '📊', sub: CURRENT_DATE_LABEL + ' • Active Portfolio Command Center' },
+        { id: 'lineup', label: 'Reporting Lineup', icon: '📋', sub: 'Weekly reporting lineup & approval email generator' },
+        { id: 'projects', label: 'Projects CRM', icon: '🌐', sub: 'Live PM & Executive sync • Hold / Closed lifecycle controls' },
+        { id: 'workflows', label: 'Workflow Builder', icon: '⚙️', sub: 'Onboarding checklists & custom SOP templates' },
+        { id: 'calendar', label: 'Calendar & Deliverables', icon: '📅', sub: 'Strict date-task alignment • Dec 2026 – Feb 2027' },
+        { id: 'emails', label: 'Email Templates Hub', icon: '✉️', sub: 'Ready-to-send SOP templates with live variables' },
+        { id: 'kpi', label: 'Executive KPI & Off-Page', icon: '🎯', sub: 'Quotas, rules, KPI scores & credentials log' }
+      ];
+
+      let activeTab = 'dashboard';
+      let calViewMode = 'grouped';
+      let calStatusFilter = 'All';
+      let calShowSuppressed = false;
+      let projSearch = '';
+      let projStatusFilter = 'All';
+      let navEditMode = false;
+      let calScope = 'pending';
+      let calShowCompleted = false;
+      let lineupFrom = nextMonday(TODAY_ISO);
+      let lineupTo = addDays(lineupFrom, 7);
+      let lineupIncludePaused = false;
+      let lineupAdjOpen = true;
+      let lastLineupEmail = null;
+      let emailVars = { project: 'scottbeallfit.com', pm: 'Sam', exec: 'Manish Singh', date: '18 Dec 2026', startDate: '14 Dec 2026', endDate: '20 Dec 2026' };
+
+      function uid(prefix) {
+        return (prefix || 'id') + '_' + Math.random().toString(36).slice(2, 9);
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function normalizeDomain(d) {
+        return String(d || '').trim().toLowerCase().replace(/\/+$/, '');
+      }
+
+      function buildDefaultState() {
+        const projects = [
+          { id: 'p1', domain: 'scottbeallfit.com', pm: 'Sam', exec: 'Manish Singh', services: 'SEO + SMO', kw: 15, status: 'Red', cr: 7, dc: 16, mpr: 1, content: '5 (2 articles, 2 blogs, 1 PR)', nextAction: 'Reply to Sam confirming 301 redirects; complete overdue on-page checklist', lifecycle: 'Active', holdDate: '' },
+          { id: 'p2', domain: 'mozwebmedia.com', pm: 'Patrick sir', exec: 'Jyoti', services: 'SEO', kw: 60, status: 'Yellow', cr: 13, dc: 16, mpr: 2, content: 'Per project condition', nextAction: 'Follow up with Prateek Sir on 8 pending site fixes & GTM setup', lifecycle: 'Active', holdDate: '' },
+          { id: 'p3', domain: 'careformehomecare.com', pm: 'Shiv', exec: 'Deepak', services: 'SEO + GMB', kw: 10, status: 'Yellow', cr: 13, dc: 23, mpr: 7, content: '1 art, 1 blog, 1 PR + 13 GMB', nextAction: 'Off-page work finish today before 23 Dec DC report', lifecycle: 'Active', holdDate: '' },
+          { id: 'p4', domain: 'groutmastertampa.com', pm: 'Shiv', exec: 'Deepak', services: 'SEO + SMO', kw: 10, status: 'Green', cr: 18, dc: 22, mpr: 8, content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'Work Hold on DC prep — confirm resume date with Shiv', lifecycle: 'On Hold', holdDate: '2026-12-18' },
+          { id: 'p5', domain: 'mountainhighstretchandwellness.com', pm: 'Sam', exec: 'Manish Singh', services: 'SEO', kw: 10, status: 'Green', cr: 25, dc: 5, mpr: 19, content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'MPR due today (18 Dec) — send to Sam CC Rupali Mam + Patrick Sir', lifecycle: 'Active', holdDate: '' },
+          { id: 'p6', domain: 'corksandcaps.auction', pm: 'Sam', exec: 'Rajnish', services: 'SEO + SMO + GMB + AEO + GEO', kw: 10, status: 'Yellow', cr: 2, dc: 10, mpr: 25, content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'Complete GMB setup for new profiles; prep 25 Dec MPR', lifecycle: 'Active', holdDate: '' },
+          { id: 'p7', domain: 'carolinaeliteevents.com', pm: 'Steve', exec: 'Shahid', services: 'SEO', kw: 20, status: 'Red', cr: 2, dc: 12, mpr: 26, content: '5 (2 art, 2 blogs, 1 PR)', nextAction: 'Project handover pending; MPR on Work Hold', lifecycle: 'On Hold', holdDate: '2026-12-18' },
+          { id: 'p8', domain: 'infinitycapitalfinance.com', pm: 'Shiv', exec: 'Pradhuman', services: 'SEO', kw: 40, status: 'Red', cr: 3, dc: 12, mpr: 26, content: '3 art, 3 blogs, 1 PR', nextAction: '3-4+ mo performance review; prep 25 Dec MPR', lifecycle: 'Active', holdDate: '' },
+          { id: 'p9', domain: 'dustinwaller.com', pm: 'Shiv', exec: 'Manish Singh', services: 'SEO', kw: 15, status: 'Green', cr: 6, dc: 13, mpr: 27, content: '5 (2 art, 2 blogs, 1 PR)', nextAction: 'Finish off-page by 22 Dec before 25 Dec MPR', lifecycle: 'Active', holdDate: '' },
+          { id: 'p10', domain: 'northranchrvparkaz.com', pm: 'Shiv', exec: 'Rajnish', services: 'SEO + SMO', kw: 10, status: 'Green', cr: 4, dc: 13, mpr: 28, content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'Verify audit implementation before 28 Dec MPR', lifecycle: 'Active', holdDate: '' },
+          { id: 'p11', domain: 'cbtdr.com', pm: 'Sam', exec: 'Pradhuman', services: 'SEO', kw: 10, status: 'Red', cr: 6, dc: 14, mpr: 29, content: '1 art, 1 blog', nextAction: 'Recovery review (track re-crawl); prep 29 Dec MPR', lifecycle: 'Active', holdDate: '' },
+          { id: 'p12', domain: 'teamworxmoving.com', pm: 'Shiv', exec: '(not assigned)', services: 'SEO + AEO', kw: 15, status: 'Yellow', cr: 29, dc: 8, mpr: 23, content: '5 (2 art, 2 blogs, 1 PR)', nextAction: 'Assign executive; off-page work finish today before 23 Dec MPR', lifecycle: 'Active', holdDate: '' }
+        ];
+
+        const calendarTasks = [
+          { id: 'c1', date: '2026-12-01', day: 'Tue', task: 'Monthly report (MPR) due', project: 'scottbeallfit.com', pm: 'Sam', executive: 'Manish Singh', status: 'Done' },
+          { id: 'c2', date: '2026-12-02', day: 'Wed', task: 'Monthly report (MPR) due', project: 'mozwebmedia.com', pm: 'Patrick sir', executive: 'Jyoti', status: 'Done' },
+          { id: 'c3', date: '2026-12-04', day: 'Fri', task: 'Send reporting lineup to Rupali Mam for approval', project: 'All projects', pm: '-', executive: '-', status: 'Done' },
+          { id: 'c4', date: '2026-12-07', day: 'Mon', task: 'Monthly report (MPR) due', project: 'careformehomecare.com', pm: 'Shiv', executive: 'Deepak', status: 'Done' },
+          { id: 'c5', date: '2026-12-08', day: 'Tue', task: 'Monthly report (MPR) due', project: 'groutmastertampa.com', pm: 'Shiv', executive: 'Deepak', status: 'Done' },
+          { id: 'c6', date: '2026-12-11', day: 'Fri', task: 'Send reporting lineup to Rupali Mam for approval', project: 'All projects', pm: '-', executive: '-', status: 'Done' },
+          { id: 'c7', date: '2026-12-14', day: 'Mon', task: 'Line up this week\'s content requests', project: 'All projects', pm: '-', executive: '-', status: 'Done' },
+          { id: 'c8', date: '2026-12-16', day: 'Wed', task: '15-day / DC report due', project: 'mozwebmedia.com', pm: 'Patrick sir', executive: 'Jyoti', status: 'Done' },
+          { id: 'c9', date: '2026-12-16', day: 'Wed', task: 'GMB Setup for New Profiles', project: 'corksandcaps.auction', pm: 'Sam', executive: 'Rajnish', status: 'Pending' },
+          { id: 'c10', date: '2026-12-17', day: 'Thu', task: 'GTM Setup', project: 'mozwebmedia.com', pm: 'Patrick sir', executive: 'Jyoti', status: 'Pending' },
+          { id: 'c11', date: '2026-12-17', day: 'Thu', task: 'Project Handover', project: 'carolinaeliteevents.com', pm: 'Steve', executive: 'Shahid', status: 'Pending' },
+          { id: 'c12', date: '2026-12-18', day: 'Fri', task: 'Send reporting lineup to Rupali Mam for approval', project: 'All projects', pm: '-', executive: '-', status: 'Pending' },
+          { id: 'c13', date: '2026-12-18', day: 'Fri', task: 'Off-page work finished (2-3 days before DC)', project: 'careformehomecare.com', pm: 'Shiv', executive: 'Deepak', status: 'Pending' },
+          { id: 'c14', date: '2026-12-18', day: 'Fri', task: 'Off-page work finished (2-3 days before DC)', project: 'groutmastertampa.com', pm: 'Shiv', executive: 'Deepak', status: 'Work Hold' },
+          { id: 'c15', date: '2026-12-18', day: 'Fri', task: 'Monthly report (MPR) due', project: 'mountainhighstretchandwellness.com', pm: 'Sam', executive: 'Manish Singh', status: 'Pending' },
+          { id: 'c16', date: '2026-12-18', day: 'Fri', task: 'Off-page work finished (2-3 days before MPR)', project: 'teamworxmoving.com', pm: 'Shiv', executive: '(not assigned)', status: 'Pending' },
+          { id: 'c17', date: '2026-12-21', day: 'Mon', task: 'On-page checklist due', project: 'scottbeallfit.com', pm: 'Sam', executive: 'Manish Singh', status: 'Upcoming' },
+          { id: 'c18', date: '2026-12-22', day: 'Tue', task: 'Off-page work finished (2-3 days before MPR)', project: 'corksandcaps.auction', pm: 'Sam', executive: 'Rajnish', status: 'Upcoming' },
+          { id: 'c19', date: '2026-12-22', day: 'Tue', task: 'Off-page work finished (2-3 days before MPR)', project: 'dustinwaller.com', pm: 'Shiv', executive: 'Manish Singh', status: 'Upcoming' },
+          { id: 'c20', date: '2026-12-22', day: 'Tue', task: 'Off-page work finished (2-3 days before MPR)', project: 'infinitycapitalfinance.com', pm: 'Shiv', executive: 'Pradhuman', status: 'Upcoming' },
+          { id: 'c21', date: '2026-12-23', day: 'Wed', task: '15-day / DC report due', project: 'careformehomecare.com', pm: 'Shiv', executive: 'Deepak', status: 'Upcoming' },
+          { id: 'c22', date: '2026-12-23', day: 'Wed', task: 'Monthly report (MPR) due', project: 'teamworxmoving.com', pm: 'Shiv', executive: '(not assigned)', status: 'Upcoming' },
+          { id: 'c23', date: '2026-12-25', day: 'Fri', task: 'Monthly report (MPR) due', project: 'corksandcaps.auction', pm: 'Sam', executive: 'Rajnish', status: 'Upcoming' },
+          { id: 'c24', date: '2026-12-25', day: 'Fri', task: 'Monthly report (MPR) due', project: 'dustinwaller.com', pm: 'Shiv', executive: 'Manish Singh', status: 'Upcoming' },
+          { id: 'c25', date: '2026-12-25', day: 'Fri', task: 'Monthly report (MPR) due', project: 'infinitycapitalfinance.com', pm: 'Shiv', executive: 'Pradhuman', status: 'Upcoming' },
+          { id: 'c26', date: '2026-12-28', day: 'Mon', task: 'Monthly report (MPR) due', project: 'northranchrvparkaz.com', pm: 'Shiv', executive: 'Rajnish', status: 'Upcoming' },
+          { id: 'c27', date: '2026-12-29', day: 'Tue', task: 'Monthly report (MPR) due', project: 'cbtdr.com', pm: 'Sam', executive: 'Pradhuman', status: 'Upcoming' }
+        ];
+
+        const lineupRows = [
+          { id: 'l1', date: '2026-12-18', type: 'MPR', domain: 'mountainhighstretchandwellness.com', pm: 'Sam', exec: 'Manish Singh', status: 'Pending' },
+          { id: 'l2', date: '2026-12-23', type: 'DC Report', domain: 'careformehomecare.com', pm: 'Shiv', exec: 'Deepak', status: 'Upcoming' },
+          { id: 'l3', date: '2026-12-23', type: 'MPR', domain: 'teamworxmoving.com', pm: 'Shiv', exec: '(not assigned)', status: 'Upcoming' },
+          { id: 'l4', date: '2026-12-25', type: 'MPR', domain: 'corksandcaps.auction', pm: 'Sam', exec: 'Rajnish', status: 'Upcoming' },
+          { id: 'l5', date: '2026-12-25', type: 'MPR', domain: 'dustinwaller.com', pm: 'Shiv', exec: 'Manish Singh', status: 'Upcoming' },
+          { id: 'l6', date: '2026-12-25', type: 'MPR', domain: 'infinitycapitalfinance.com', pm: 'Shiv', exec: 'Pradhuman', status: 'Upcoming' },
+          { id: 'l7', date: '2026-12-28', type: 'MPR', domain: 'northranchrvparkaz.com', pm: 'Shiv', exec: 'Rajnish', status: 'Upcoming' },
+          { id: 'l8', date: '2026-12-29', type: 'MPR', domain: 'cbtdr.com', pm: 'Sam', exec: 'Pradhuman', status: 'Upcoming' }
+        ];
+
+        const onboardingSteps = [
+          'Ask PM for website login credentials (remind every 24h)',
+          'Create off-page Gmail, update OFF-PAGE CREDENTIALS Drive & sheet',
+          'Email executive off-page login + Off-Page Guidelines',
+          'Check GA, GSC & Bing Webmaster Tools existence (48h)',
+          'Request Analytics/GSC access at mozwebmediaanalytics@gmail.com',
+          'Send keyword analysis report (within 24h)',
+          'Start off-page work (Executive, within 24h)',
+          'Send content request on keyword approval date',
+          'Send initial file (ranking, meta content, URL mapping)',
+          'Upload meta content & implement approved file',
+          'Send web content request after initial file approval'
+        ];
+
+        const checklists = [
+          {
+            id: 'wf1',
+            name: 'New Project Onboarding — Teamworx',
+            projectDomain: 'teamworxmoving.com',
+            steps: onboardingSteps.map(function (txt, idx) { return { id: uid('st'), text: txt, done: idx < 10 }; })
+          },
+          {
+            id: 'wf2',
+            name: 'New Project Onboarding — Scott Beall Fit',
+            projectDomain: 'scottbeallfit.com',
+            steps: onboardingSteps.map(function (txt, idx) { return { id: uid('st'), text: txt, done: idx < 11 }; })
+          }
+        ];
+
+        const execKpis = [
+          { id: 'k1', exec: 'Deepak', month: 'Dec 2026', quota: '250 links (two 10-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'On Track' },
+          { id: 'k2', exec: 'Jyoti', month: 'Dec 2026', quota: 'Custom (60-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'On Track' },
+          { id: 'k3', exec: 'Manish Singh', month: 'Dec 2026', quota: '301 links (10-KW + 15-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'On Track' },
+          { id: 'k4', exec: 'Pradhuman', month: 'Dec 2026', quota: 'Custom (40-KW + 10-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'Needs Review' },
+          { id: 'k5', exec: 'Rajnish', month: 'Dec 2026', quota: '250 links (two 10-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'On Track' },
+          { id: 'k6', exec: 'Shahid', month: 'Dec 2026', quota: '176 links (20-KW)', dailyPace: '80–100/day', coc: 'Check Daily', score: 'Work Hold' }
+        ];
+
+        const credentials = projects.map(function (p) {
+          return { id: uid('cr'), domain: p.domain, exec: p.exec, gmail: '', recoveryPhone: '9910621725', recoveryEmail: 'rupali@mozwebmedia.com', driveSynced: false, disclaimerSent: false };
+        });
+
+        return migrateState({ projects, calendarTasks, lineupRows, checklists, execKpis, credentials });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.projects) && Array.isArray(parsed.calendarTasks)) {
+              return migrateState(parsed);
+            }
+          }
+        } catch (e) {}
+        return buildDefaultState();
+      }
+
+      let state = loadState();
+      syncPeople();
+
+      function migrateState(st) {
+        st.people = st.people || {};
+        st.people.pms = Array.isArray(st.people.pms) ? st.people.pms : DEFAULT_PMS.slice();
+        st.people.execs = Array.isArray(st.people.execs) ? st.people.execs : DEFAULT_EXECS.slice();
+        st.people.smo = Array.isArray(st.people.smo) ? st.people.smo : ['Kartikey'];
+        st.people.ppc = Array.isArray(st.people.ppc) ? st.people.ppc : [];
+        const ids = NAV_ITEMS.map(function (n) { return n.id; });
+        st.navOrder = (Array.isArray(st.navOrder) ? st.navOrder : []).filter(function (id) { return ids.indexOf(id) > -1; });
+        ids.forEach(function (id) { if (st.navOrder.indexOf(id) < 0) st.navOrder.push(id); });
+        st.lineupOverrides = st.lineupOverrides || {};
+        st.projects.forEach(function (p) {
+          if (p.manager === undefined) p.manager = 'Kirti';
+          if (p.smo === undefined) p.smo = p.domain === 'groutmastertampa.com' ? 'Kartikey' : '';
+          if (p.ppc === undefined) p.ppc = '';
+        });
+        return st;
+      }
+      function syncPeople() { PM_OPTIONS = state.people.pms; EXEC_OPTIONS = state.people.execs; }
+
+      /* Date helpers */
+      function pad2(n) { return String(n).padStart(2, '0'); }
+      function parseIso(v) { const a = String(v).split('-'); return new Date(+a[0], +a[1] - 1, +a[2]); }
+      function isoOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+      function fmtLong(iso) { const d = parseIso(iso); return pad2(d.getDate()) + ' ' + MONTHS[d.getMonth()] + ' ' + String(d.getFullYear()).slice(2); }
+      function addDays(iso, n) { const d = parseIso(iso); d.setDate(d.getDate() + n); return isoOf(d); }
+      function nextMonday(iso) { const d = parseIso(iso); d.setDate(d.getDate() + (((8 - d.getDay()) % 7) || 7)); return isoOf(d); }
+      function isCarried(t) { return (t.status === 'Pending' || t.status === 'Upcoming') && t.date < TODAY_ISO; }
+      function overdueTag(t) {
+        if (isCarried(t)) {
+          const n = Math.round((parseIso(TODAY_ISO) - parseIso(t.date)) / 86400000);
+          return ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold whitespace-nowrap">Pending since ' + fmtLong(t.date) + ' · ' + n + ' day' + (n === 1 ? '' : 's') + '</span>';
+        }
+        return (t.reminder && t.status === 'Upcoming') ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-violet-100 text-violet-700 text-[10px] font-bold whitespace-nowrap">🔔 Reminder</span>' : '';
+      }
+      function openReminderModal(id) {
+        const t = state.calendarTasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        openModal('Set Reminder',
+          '<div class="space-y-3"><p class="text-xs text-slate-600"><span class="font-semibold text-slate-900">' + esc(t.task) + '</span><br>' + esc(t.project) + '</p>' +
+          '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Move this task to</label><input id="rmDate" type="date" min="' + TODAY_ISO + '" value="' + addDays(TODAY_ISO, 1) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+          '<div class="pt-2 flex justify-end gap-2"><button id="rmCancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button><button id="rmSave" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Set Reminder</button></div></div>');
+        document.getElementById('rmCancel').addEventListener('click', closeModal);
+        document.getElementById('rmSave').addEventListener('click', function () {
+          const d = document.getElementById('rmDate').value;
+          if (!d) { showToast('Select a date', true); return; }
+          if (d < TODAY_ISO) { showToast('Pick today or a future date', true); return; }
+          t.date = d; t.day = parseIso(d).toLocaleDateString('en-US', { weekday: 'short' }); t.status = 'Upcoming'; t.reminder = true;
+          saveState(); closeModal(); renderMainContent(); showToast('Reminder set — moved to ' + fmtLong(d), false);
+        });
+      }
+      function changeTaskStatus(sel, id, msg) {
+        const t = state.calendarTasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        if (sel.value === 'Set Reminder') { sel.value = t.status; openReminderModal(id); return; }
+        t.status = sel.value; t.reminder = false; saveState(); renderMainContent(); showToast(msg(sel.value), false);
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          const lbl = document.getElementById('lastSavedLabel');
+          if (lbl) lbl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {}
+      }
+
+      function showToast(msg, isError) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'fixed bottom-4 right-4 left-4 sm:left-auto z-[60] px-4 py-2.5 rounded-xl text-white text-xs font-semibold shadow-lg transition-all duration-200 pointer-events-none ' + (isError ? 'bg-rose-600' : 'bg-slate-900') + ' translate-y-0 opacity-100';
+        clearTimeout(window.__toastTimer);
+        window.__toastTimer = setTimeout(function () {
+          el.className = el.className.replace('translate-y-0 opacity-100', 'translate-y-20 opacity-0');
+        }, 2500);
+      }
+
+      function findProjectByDomain(domain) {
+        const target = normalizeDomain(domain);
+        return state.projects.find(function (p) { return normalizeDomain(p.domain) === target; }) || null;
+      }
+
+      function isActivitySuppressed(domain, isoDate) {
+        if (!domain || domain === 'All projects') return false;
+        const p = findProjectByDomain(domain);
+        if (!p || p.lifecycle === 'Active') return false;
+        const hold = p.holdDate || TODAY_ISO;
+        return !isoDate || isoDate >= hold;
+      }
+
+      function syncProjectAcrossCRM(oldDomain, updatedProject) {
+        const oldNorm = normalizeDomain(oldDomain);
+        const newDomain = updatedProject.domain;
+        const newPm = updatedProject.pm;
+        const newExec = updatedProject.exec;
+
+        state.calendarTasks.forEach(function (t) {
+          if (normalizeDomain(t.project) === oldNorm) {
+            t.project = newDomain;
+            t.pm = newPm;
+            t.executive = newExec;
+          }
+        });
+        state.lineupRows.forEach(function (r) {
+          if (normalizeDomain(r.domain) === oldNorm) {
+            r.domain = newDomain;
+            r.pm = newPm;
+            r.exec = newExec;
+          }
+        });
+        state.credentials.forEach(function (c) {
+          if (normalizeDomain(c.domain) === oldNorm) {
+            c.domain = newDomain;
+            c.exec = newExec;
+          }
+        });
+        state.checklists.forEach(function (chk) {
+          if (normalizeDomain(chk.projectDomain) === oldNorm) {
+            chk.projectDomain = newDomain;
+          }
+        });
+        if (normalizeDomain(emailVars.project) === oldNorm) {
+          emailVars.project = newDomain;
+          emailVars.pm = newPm;
+          emailVars.exec = newExec;
+        }
+      }
+
+      function badge(status) {
+        const map = {
+          Red: 'bg-rose-100 text-rose-700 border-rose-200',
+          Yellow: 'bg-amber-100 text-amber-800 border-amber-200',
+          Green: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+          Done: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+          Pending: 'bg-amber-100 text-amber-800 border-amber-200',
+          Upcoming: 'bg-blue-50 text-blue-700 border-blue-200',
+          'Work Hold': 'bg-slate-200 text-slate-700 border-slate-300',
+          'On Hold': 'bg-slate-200 text-slate-700 border-slate-300',
+          Closed: 'bg-rose-100 text-rose-700 border-rose-200',
+          Active: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        };
+        return '<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold border ' + (map[status] || 'bg-slate-100 text-slate-700 border-slate-200') + '">' + esc(status) + '</span>';
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied to clipboard!', false);
+        } catch (e) {
+          showToast('Copy failed', true);
+        }
+        document.body.removeChild(ta);
+      }
+
+      /* Navigation */
+      function renderNav() {
+        const c = document.getElementById('navContainer');
+        const items = state.navOrder.map(function (id) { return NAV_ITEMS.find(function (n) { return n.id === id; }); }).filter(Boolean);
+        document.getElementById('reorderBtn').textContent = navEditMode ? '✓ Done' : '⇅ Reorder';
+        document.getElementById('resetOrderBtn').classList.toggle('hidden', !navEditMode);
+        if (!navEditMode) {
+          c.innerHTML = items.map(function (item) {
+            const active = activeTab === item.id;
+            return '<button data-nav="' + item.id + '" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition text-left ' + (active ? 'bg-blue-600 text-white shadow' : 'text-slate-300 hover:bg-slate-800 hover:text-white') + '"><span class="text-sm">' + item.icon + '</span><span class="truncate">' + esc(item.label) + '</span></button>';
+          }).join('');
+          c.querySelectorAll('button[data-nav]').forEach(function (btn) {
+            btn.addEventListener('click', function () { switchTab(btn.getAttribute('data-nav')); closeMobileSidebar(); });
+          });
+          return;
+        }
+        c.innerHTML = '<p class="px-1 pb-1 text-[10px] text-slate-500">Drag rows or use the arrows to change the menu order.</p>' + items.map(function (item, i) {
+          return '<div draggable="true" data-nav-row="' + item.id + '" class="flex items-center gap-1.5 pl-2 pr-1 py-1.5 rounded-xl bg-slate-800/70 border border-slate-700 text-xs font-semibold text-slate-200 cursor-grab">' +
+            '<span class="text-slate-500">⠿</span><span class="text-sm">' + item.icon + '</span><span class="flex-1 truncate">' + esc(item.label) + '</span>' +
+            '<button data-nav-move="-1" data-id="' + item.id + '"' + (i === 0 ? ' disabled' : '') + ' class="px-2 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-25" aria-label="Move up">▲</button>' +
+            '<button data-nav-move="1" data-id="' + item.id + '"' + (i === items.length - 1 ? ' disabled' : '') + ' class="px-2 py-1 rounded-lg hover:bg-slate-700 disabled:opacity-25" aria-label="Move down">▼</button></div>';
+        }).join('');
+        c.querySelectorAll('button[data-nav-move]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const o = state.navOrder, i = o.indexOf(b.getAttribute('data-id')), j = i + Number(b.getAttribute('data-nav-move'));
+            if (i < 0 || j < 0 || j >= o.length) return;
+            o.splice(j, 0, o.splice(i, 1)[0]); saveState(); renderNav();
+          });
+        });
+        let dragId = null;
+        c.querySelectorAll('[data-nav-row]').forEach(function (row) {
+          row.addEventListener('dragstart', function (e) { dragId = row.getAttribute('data-nav-row'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', dragId); } catch (x) {} row.classList.add('opacity-50'); });
+          row.addEventListener('dragend', function () { row.classList.remove('opacity-50'); });
+          row.addEventListener('dragover', function (e) { e.preventDefault(); });
+          row.addEventListener('drop', function (e) {
+            e.preventDefault();
+            const to = row.getAttribute('data-nav-row'), o = state.navOrder;
+            if (!dragId || dragId === to) return;
+            const idx = o.indexOf(to);
+            o.splice(o.indexOf(dragId), 1); o.splice(idx, 0, dragId);
+            saveState(); renderNav();
+          });
+        });
+      }
+
+      function switchTab(id) {
+        activeTab = id;
+        const meta = NAV_ITEMS.find(function (n) { return n.id === id; }) || NAV_ITEMS[0];
+        document.getElementById('pageTitle').textContent = meta.label;
+        document.getElementById('pageSubtitle').textContent = meta.sub;
+        renderNav();
+        renderMainContent();
+      }
+
+      function openMobileSidebar() {
+        document.getElementById('sidebar').classList.remove('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.remove('hidden');
+      }
+      function closeMobileSidebar() {
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebarBackdrop').classList.add('hidden');
+      }
+
+      /* Drawer & Modal */
+      function openDrawer(title, html) {
+        document.getElementById('drawerTitle').textContent = title;
+        document.getElementById('drawerBody').innerHTML = html;
+        document.getElementById('drawerBackdrop').classList.remove('hidden');
+        document.getElementById('drawerPanel').classList.remove('translate-x-full');
+      }
+      function closeDrawer() {
+        document.getElementById('drawerBackdrop').classList.add('hidden');
+        document.getElementById('drawerPanel').classList.add('translate-x-full');
+      }
+      function openModal(title, html) {
+        document.getElementById('modalTitle').textContent = title;
+        document.getElementById('modalBody').innerHTML = html;
+        document.getElementById('modalBackdrop').classList.remove('hidden');
+      }
+      function closeModal() {
+        document.getElementById('modalBackdrop').classList.add('hidden');
+      }
+
+      /* Views */
+      function renderDashboard() {
+        const activeProjects = state.projects.filter(function (p) { return p.lifecycle === 'Active'; });
+        const red = activeProjects.filter(function (p) { return p.status === 'Red'; }).length;
+        const yellow = activeProjects.filter(function (p) { return p.status === 'Yellow'; }).length;
+        const green = activeProjects.filter(function (p) { return p.status === 'Green'; }).length;
+        const completed = state.calendarTasks.filter(function (t) { return t.status === 'Done'; }).length;
+
+        const todaysTasks = state.calendarTasks.filter(function (t) {
+          if (isActivitySuppressed(t.project, t.date)) return false;
+          return t.date === TODAY_ISO || isCarried(t);
+        });
+
+        const pendingList = state.calendarTasks.filter(function (t) {
+          if (isActivitySuppressed(t.project, t.date)) return false;
+          return t.status === 'Pending' || t.status === 'Upcoming';
+        }).sort(function (a, b) {
+          return String(a.date).localeCompare(String(b.date));
+        }).slice(0, 6);
+
+        const execCounts = {};
+        activeProjects.forEach(function (p) {
+          const e = p.exec || '(not assigned)';
+          execCounts[e] = (execCounts[e] || 0) + 1;
+        });
+
+        return '<div class="space-y-6 fade-in">' +
+          '<div class="bg-gradient-to-r from-[#0f172a] to-[#2563eb] text-white rounded-2xl p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">' +
+            '<div>' +
+              '<p class="text-[11px] font-semibold uppercase tracking-wider text-blue-200">' + CURRENT_DATE_LABEL + '</p>' +
+              '<h3 class="text-base font-bold mt-1">Always CC Rupali Mam (+ Patrick Sir on MPR)</h3>' +
+              '<p class="text-xs text-blue-100 mt-1">Next priority: Send Friday Reporting Lineup (18 Dec) &amp; complete today\'s scheduled deliverables.</p>' +
+            '</div>' +
+            '<button id="dashOpenLineup" class="px-4 py-2 rounded-xl bg-white text-[#0f172a] text-xs font-bold hover:bg-blue-50 transition shrink-0">Open Reporting Lineup</button>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-2 lg:grid-cols-5 gap-4">' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm"><p class="text-xs font-medium text-slate-500">Active Projects</p><p class="text-2xl font-bold text-slate-900 mt-2">' + activeProjects.length + '</p></div>' +
+            '<div class="bg-white rounded-2xl border border-rose-200 p-4 shadow-sm"><p class="text-xs font-medium text-rose-600">Red (Priority)</p><p class="text-2xl font-bold text-rose-600 mt-2">' + red + '</p></div>' +
+            '<div class="bg-white rounded-2xl border border-amber-200 p-4 shadow-sm"><p class="text-xs font-medium text-amber-600">Yellow (Watch)</p><p class="text-2xl font-bold text-amber-600 mt-2">' + yellow + '</p></div>' +
+            '<div class="bg-white rounded-2xl border border-emerald-200 p-4 shadow-sm"><p class="text-xs font-medium text-emerald-600">Green (On Track)</p><p class="text-2xl font-bold text-emerald-600 mt-2">' + green + '</p></div>' +
+            '<div class="bg-white rounded-2xl border border-blue-200 p-4 shadow-sm col-span-2 lg:col-span-1"><p class="text-xs font-medium text-blue-600">Completed Tasks</p><p class="text-2xl font-bold text-blue-600 mt-2">' + completed + '</p></div>' +
+          '</div>' +
+
+          '<!-- Today\'s Tasks & Deliverables -->' +
+          '<div class="bg-white rounded-2xl border border-blue-200 ring-1 ring-blue-50 shadow-sm overflow-hidden">' +
+            '<div class="px-4 sm:px-5 py-3.5 bg-blue-50/70 border-b border-blue-100 flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<h3 class="text-sm font-bold text-slate-900">Today\'s Tasks &amp; Deliverables (' + TODAY_ISO + ')</h3>' +
+                '<p class="text-xs text-slate-600">' + todaysTasks.length + ' scheduled deliverable' + (todaysTasks.length === 1 ? '' : 's') + ' for today — status updates sync automatically.</p>' +
+              '</div>' +
+              '<button id="dashTodayCalendar" class="px-3 py-1.5 rounded-xl bg-[#2563eb] text-white text-xs font-semibold hover:bg-blue-700 shrink-0">Open Full Calendar</button>' +
+            '</div>' +
+            (todaysTasks.length
+              ? '<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-xs">' +
+                  '<thead class="bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 uppercase"><tr><th class="px-4 py-2.5">Task / Deliverable</th><th class="px-4 py-2.5">Project</th><th class="px-4 py-2.5">PM</th><th class="px-4 py-2.5">Executive</th><th class="px-4 py-2.5">Status</th></tr></thead>' +
+                  '<tbody class="divide-y divide-slate-100">' +
+                    todaysTasks.map(function (t) {
+                      return '<tr class="hover:bg-slate-50">' +
+                        '<td class="px-4 py-2.5 font-semibold text-slate-900">' + esc(t.task) + overdueTag(t) + '</td>' +
+                        '<td class="px-4 py-2.5 text-slate-700 font-medium whitespace-nowrap">' + esc(t.project) + '</td>' +
+                        '<td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">' + esc(t.pm) + '</td>' +
+                        '<td class="px-4 py-2.5 text-slate-600 whitespace-nowrap">' + esc(t.executive) + '</td>' +
+                        '<td class="px-4 py-2.5 whitespace-nowrap">' +
+                          '<select data-dash-task-status="' + t.id + '" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500">' +
+                            ['Upcoming', 'Pending', 'Done', 'Work Hold', 'Set Reminder'].map(function (opt) { return '<option value="' + opt + '"' + (t.status === opt ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+                          '</select>' +
+                        '</td>' +
+                      '</tr>';
+                    }).join('') +
+                  '</tbody></table></div>'
+              : '<div class="p-6 text-center text-xs text-slate-500">All scheduled deliverables for today are clear or paused.</div>') +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">' +
+            '<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">' +
+              '<h3 class="text-sm font-bold text-slate-900 mb-3">Executive Workload (Active Projects)</h3>' +
+              '<div class="space-y-3">' +
+                Object.keys(execCounts).sort().map(function (e) {
+                  const cnt = execCounts[e];
+                  const pct = Math.min(100, Math.round((cnt / Math.max(1, activeProjects.length)) * 100 * 2.5));
+                  return '<div><div class="flex justify-between text-xs mb-1"><span class="font-semibold text-slate-700">' + esc(e) + '</span><span class="text-slate-500">' + cnt + ' project' + (cnt === 1 ? '' : 's') + '</span></div>' +
+                    '<div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden"><div class="h-full rounded-full bg-blue-600" style="width:' + pct + '%"></div></div></div>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">' +
+              '<div class="flex items-center justify-between mb-3"><h3 class="text-sm font-bold text-slate-900">Next Pending Deliverables</h3><button id="dashOpenCalendar" class="text-xs font-semibold text-blue-600 hover:underline">View all →</button></div>' +
+              '<div class="divide-y divide-slate-100">' +
+                pendingList.map(function (t) {
+                  return '<div class="py-2.5 flex items-center justify-between gap-3 text-xs">' +
+                    '<div class="min-w-0"><p class="font-semibold text-slate-900 truncate">' + esc(t.task) + overdueTag(t) + '</p><p class="text-[11px] text-slate-500">' + esc(t.date) + ' • ' + esc(t.project) + '</p></div>' +
+                    badge(t.status) +
+                  '</div>';
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function peopleSelect(attrs, key, cur, blank, cls) {
+        const arr = (blank ? [''] : []).concat(state.people[key]);
+        if (cur && arr.indexOf(cur) < 0) arr.push(cur);
+        return '<select ' + attrs + ' data-people="' + key + '" class="' + (cls || 'w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium') + '">' +
+          arr.map(function (o) { return '<option value="' + esc(o) + '"' + (o === cur ? ' selected' : '') + '>' + esc(o || '—') + '</option>'; }).join('') +
+          '<option value="__new__">＋ Add new…</option></select>';
+      }
+      function fld(label, inner) { return '<div class="min-w-0"><label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">' + label + '</label>' + inner + '</div>'; }
+      function promptNewPerson(key) {
+        const n = (window.prompt('Enter the new name to add:') || '').trim();
+        if (!n) return null;
+        const list = state.people[key];
+        const ex = list.find(function (x) { return x.toLowerCase() === n.toLowerCase(); });
+        if (ex) return ex;
+        list.push(n); saveState(); syncPeople(); return n;
+      }
+      function bindPeopleSelects(root, after) {
+        root.querySelectorAll('select[data-people]').forEach(function (sel) {
+          sel.setAttribute('data-prev', sel.value);
+          sel.addEventListener('change', function () {
+            if (sel.value === '__new__') {
+              const n = promptNewPerson(sel.getAttribute('data-people'));
+              if (!n) { sel.value = sel.getAttribute('data-prev'); return; }
+              if (!Array.prototype.some.call(sel.options, function (o) { return o.value === n; })) {
+                const o = document.createElement('option'); o.value = n; o.textContent = n;
+                sel.insertBefore(o, sel.querySelector('option[value="__new__"]'));
+              }
+              sel.value = n;
+            }
+            sel.setAttribute('data-prev', sel.value);
+            if (after) after(sel);
+          });
+        });
+      }
+
+      function generateLineup() {
+        const out = { monthly: [], fifteen: [], error: '' };
+        if (!lineupFrom || !lineupTo) { out.error = 'Select both dates to generate the email.'; return out; }
+        if (lineupFrom > lineupTo) { out.error = 'The "From" date must be on or before the "To" date.'; return out; }
+        if (parseIso(lineupTo) - parseIso(lineupFrom) > 400 * 86400000) { out.error = 'Please choose a range of 13 months or less.'; return out; }
+        const end = parseIso(lineupTo);
+        for (let d = parseIso(lineupFrom); d <= end; d.setDate(d.getDate() + 1)) {
+          const iso = isoOf(d), dom = d.getDate(), dim = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+          state.projects.forEach(function (p) {
+            if (!lineupIncludePaused && isActivitySuppressed(p.domain, iso)) return;
+            [['monthly', 'm', p.mpr], ['fifteen', 'd', p.dc]].forEach(function (k) {
+              if (k[2] && Math.min(Number(k[2]), dim) === dom) {
+                const key = k[1] + '|' + p.id + '|' + iso, ov = state.lineupOverrides[key] || {};
+                out[k[0]].push({ key: key, p: p, iso: iso, provided: ov.provided || iso, hidden: !!ov.hidden });
+              }
+            });
+          });
+        }
+        return out;
+      }
+
+      function buildLineupEmail(g) {
+        const range = fmtLong(lineupFrom) + ' to ' + fmtLong(lineupTo);
+        const day = function (iso) { return String(parseIso(iso).getDate()); };
+        const cap = function (x) { return x.charAt(0).toUpperCase() + x.slice(1); };
+        const mHead = ['S.N.', 'Project', 'Type of Reporting', 'Reporting Date', 'Manager', 'Executive', 'SMO Team', 'PPC Team', 'Provided Date'];
+        const fHead = ['S.N.', 'Project', 'Reporting Date', 'Manager', 'Executive name', 'Provided Date'];
+        const mData = g.monthly.filter(function (r) { return !r.hidden; }).map(function (r, i) { return [i + 1, cap(r.p.domain), r.p.services, day(r.iso), r.p.manager || '', r.p.exec, r.p.smo || '', r.p.ppc || '', day(r.provided)]; });
+        const fData = g.fifteen.filter(function (r) { return !r.hidden; }).map(function (r, i) { return [i + 1, cap(r.p.domain), day(r.iso), r.p.manager || '', r.p.exec, day(r.provided)]; });
+        const tsv = function (h, d) { return [h.join('\t')].concat(d.map(function (r) { return r.join('\t'); })).join('\n'); };
+        const intro = 'Please find the Monthly Reporting Line Up: ' + range + '. Please check & Suggest if you need any changes.';
+        const plain = ['Hello Ma’am,', '', intro, '', 'Monthly Reporting Line Up: ' + range, mData.length ? tsv(mHead, mData) : 'No monthly reports in this period.', '', '15 Days Reporting Line Up: ' + range, fData.length ? tsv(fHead, fData) : 'No 15 days reports in this period.', '', 'Thanks & Regards,', 'Kirti Munjal', 'SEO Manager'].join('\n');
+        const th = 'border:1px solid #9ca3af;padding:6px 10px;background:#e5e7eb;text-align:left;font-weight:bold;white-space:nowrap;color:#000';
+        const td = 'border:1px solid #9ca3af;padding:6px 10px;white-space:nowrap;color:#000';
+        const tbl = function (h, d, empty) {
+          return d.length ? '<table style="border-collapse:collapse;font-size:14px;margin:6px 0 18px"><thead><tr>' + h.map(function (x) { return '<th style="' + th + '">' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            d.map(function (r) { return '<tr>' + r.map(function (x) { return '<td style="' + td + '">' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>' : '<p style="margin:6px 0 18px"><i>' + empty + '</i></p>';
+        };
+        const html = '<div style="font-family:Calibri,Arial,sans-serif;font-size:14px;color:#000;line-height:1.5"><p>Hello Ma’am,</p><p>' + esc(intro) + '</p>' +
+          '<p><b>Monthly Reporting Line Up: ' + esc(range) + '</b></p>' + tbl(mHead, mData, 'No monthly reports in this period.') +
+          '<p><b>15 Days Reporting Line Up: ' + esc(range) + '</b></p>' + tbl(fHead, fData, 'No 15 days reports in this period.') +
+          '<p style="margin:0">Thanks &amp; Regards,<br>Kirti Munjal<br>SEO Manager</p></div>';
+        return { subject: 'Monthly Reporting Line Up: ' + range, plain: plain, html: html };
+      }
+
+      function copyRich(html, plain) {
+        const fallback = function () {
+          const box = document.createElement('div');
+          box.innerHTML = html; box.style.cssText = 'position:fixed;left:-9999px;top:0;background:#fff';
+          document.body.appendChild(box);
+          const r = document.createRange(); r.selectNodeContents(box);
+          const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+          try { document.execCommand('copy'); showToast('Email copied — paste it into your mail', false); } catch (e) { showToast('Copy failed', true); }
+          sel.removeAllRanges(); document.body.removeChild(box);
+        };
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })])
+              .then(function () { showToast('Email copied — paste it into your mail', false); }).catch(fallback);
+            return;
+          }
+        } catch (e) {}
+        fallback();
+      }
+
+      function renderLineup() {
+        const q = 'w-full px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-[11px] font-medium';
+        const master = state.projects.map(function (p) {
+          const num = function (f) { return '<input type="number" min="1" max="31" data-lp="' + p.id + '" data-f="' + f + '" value="' + esc(p[f]) + '" class="' + q + '" />'; };
+          return '<div class="p-3 sm:p-4 ' + (p.lifecycle === 'Active' ? '' : 'bg-slate-50 opacity-80') + '">' +
+            '<div class="flex flex-wrap items-center justify-between gap-2 mb-2"><button data-edit-proj="' + p.id + '" class="text-xs font-bold text-slate-900 hover:text-blue-600 hover:underline text-left break-all">' + esc(p.domain) + '</button>' + badge(p.lifecycle) + '</div>' +
+            '<div class="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-2">' +
+              fld('Type of reporting', '<input data-lp="' + p.id + '" data-f="services" value="' + esc(p.services) + '" class="' + q + '" />') +
+              fld('Monthly day', num('mpr')) + fld('15-day (DC) day', num('dc')) +
+              fld('Manager', peopleSelect('data-lp="' + p.id + '" data-f="manager"', 'pms', p.manager)) +
+              fld('Executive', peopleSelect('data-lp="' + p.id + '" data-f="exec"', 'execs', p.exec)) +
+              fld('SMO team', peopleSelect('data-lp="' + p.id + '" data-f="smo"', 'smo', p.smo, true)) +
+              fld('PPC team', peopleSelect('data-lp="' + p.id + '" data-f="ppc"', 'ppc', p.ppc, true)) +
+            '</div></div>';
+        }).join('');
+
+        const g = generateLineup();
+        const email = g.error ? null : buildLineupEmail(g);
+        lastLineupEmail = email;
+        const adj = function (r) {
+          return '<div class="flex flex-wrap items-center gap-x-3 gap-y-1.5 py-2 text-xs">' +
+            '<label class="flex items-center gap-2 flex-1 min-w-[200px]"><input type="checkbox" data-adj-inc="' + esc(r.key) + '"' + (r.hidden ? '' : ' checked') + ' class="rounded border-slate-300" />' +
+            '<span class="font-semibold ' + (r.hidden ? 'line-through text-slate-400' : 'text-slate-800') + ' break-all">' + esc(r.p.domain) + '</span><span class="text-slate-400">• ' + fmtLong(r.iso) + '</span></label>' +
+            '<label class="flex items-center gap-2 text-[11px] text-slate-500">Provided date<input type="date" data-adj-prov="' + esc(r.key) + '" value="' + esc(r.provided) + '" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px] text-slate-800" /></label></div>';
+        };
+        const adjBlock = function (title, rows) {
+          return rows.length ? '<p class="text-[11px] font-bold uppercase tracking-wide text-slate-500 mt-3">' + title + ' (' + rows.length + ')</p><div class="divide-y divide-slate-100">' + rows.map(adj).join('') + '</div>' : '';
+        };
+        const presets = [['nextweek', 'Next week (Mon–Mon)'], ['seven', 'Next 7 days'], ['month', 'This month']];
+
+        return '<div class="space-y-6 fade-in">' +
+          '<section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+            '<div class="px-4 sm:px-5 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+              '<div><h3 class="text-sm font-bold text-slate-900">Reporting Lineup — Projects &amp; Team</h3><p class="text-xs text-slate-500">Reporting days, manager, executive, SMO &amp; PPC per project. Changes sync across the CRM and feed the email below.</p></div>' +
+              '<div class="flex flex-wrap gap-2"><button id="lnAddProject" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">+ Add Project</button><button id="lnAddPeople" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50">+ Add Executive / PM</button></div>' +
+            '</div>' +
+            '<div class="divide-y divide-slate-100">' + master + '</div>' +
+          '</section>' +
+
+          '<section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+            '<div class="px-4 sm:px-5 py-4 border-b border-slate-100 space-y-3">' +
+              '<div><h3 class="text-sm font-bold text-slate-900">Reporting Lineup Email</h3><p class="text-xs text-slate-500">Pick the dates — the email is created automatically from every project whose monthly / 15-day reporting day falls in the range.</p></div>' +
+              '<div class="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-end gap-3">' +
+                '<div><label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">From</label><input id="lnFrom" type="date" value="' + esc(lineupFrom) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>' +
+                '<div><label class="block text-[10px] font-semibold uppercase tracking-wide text-slate-400 mb-1">To</label><input id="lnTo" type="date" value="' + esc(lineupTo) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs" /></div>' +
+                '<div class="col-span-2 flex flex-wrap gap-1.5">' + presets.map(function (x) { return '<button data-preset="' + x[0] + '" class="px-2.5 py-2 rounded-xl border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-50">' + x[1] + '</button>'; }).join('') + '</div>' +
+              '</div>' +
+              '<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 cursor-pointer"><input id="lnPaused" type="checkbox"' + (lineupIncludePaused ? ' checked' : '') + ' /> Include On Hold / Closed projects</label>' +
+            '</div>' +
+            (g.error ? '<div class="p-5 text-xs font-semibold text-rose-600">' + esc(g.error) + '</div>' :
+              '<div class="p-4 sm:p-5 space-y-4">' +
+                '<div class="flex flex-wrap gap-2">' +
+                  '<button id="lnCopyRich" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">Copy Email (with tables)</button>' +
+                  '<button id="lnCopyPlain" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Copy Plain Text</button>' +
+                  '<button id="lnCopySubject" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-50">Copy Subject</button>' +
+                '</div>' +
+                '<p class="text-[11px] text-slate-500"><span class="font-semibold text-slate-700">Subject:</span> ' + esc(email.subject) + ' &nbsp;•&nbsp; <span class="font-semibold text-slate-700">To:</span> Rupali Ma’am</p>' +
+                '<div class="border border-slate-200 rounded-xl p-4 overflow-x-auto bg-white">' + email.html + '</div>' +
+                '<details id="lnAdj" class="rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3"' + (lineupAdjOpen ? ' open' : '') + '><summary class="cursor-pointer text-xs font-bold text-slate-700 flex items-center justify-between">Adjust this email — include / exclude rows &amp; provided dates <span class="text-slate-400">▾</span></summary>' +
+                  (adjBlock('Monthly', g.monthly) + adjBlock('15 Days', g.fifteen) || '') +
+                  ((g.monthly.length + g.fifteen.length) ? '' : '<p class="text-xs text-slate-500 mt-2">No projects are due in this date range.</p>') +
+                '</details>' +
+              '</div>') +
+          '</section>' +
+        '</div>';
+      }
+
+      function bindLineup(el) {
+        const rerender = function () { renderMainContent(); };
+        const on = function (id, ev, fn) { const n = document.getElementById(id); if (n) n.addEventListener(ev, fn); };
+        on('lnFrom', 'change', function (e) { lineupFrom = e.target.value; rerender(); });
+        on('lnTo', 'change', function (e) { lineupTo = e.target.value; rerender(); });
+        on('lnPaused', 'change', function (e) { lineupIncludePaused = e.target.checked; rerender(); });
+        el.querySelectorAll('button[data-preset]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const k = b.getAttribute('data-preset');
+            if (k === 'nextweek') { lineupFrom = nextMonday(TODAY_ISO); lineupTo = addDays(lineupFrom, 7); }
+            else if (k === 'seven') { lineupFrom = TODAY_ISO; lineupTo = addDays(TODAY_ISO, 7); }
+            else { const t = parseIso(TODAY_ISO); lineupFrom = isoOf(new Date(t.getFullYear(), t.getMonth(), 1)); lineupTo = isoOf(new Date(t.getFullYear(), t.getMonth() + 1, 0)); }
+            rerender();
+          });
+        });
+        on('lnCopyRich', 'click', function () { if (lastLineupEmail) copyRich(lastLineupEmail.html, lastLineupEmail.plain); });
+        on('lnCopyPlain', 'click', function () { if (lastLineupEmail) copyText(lastLineupEmail.plain); });
+        on('lnCopySubject', 'click', function () { if (lastLineupEmail) copyText(lastLineupEmail.subject); });
+        on('lnAddProject', 'click', openNewProjectModal);
+        on('lnAddPeople', 'click', function () { openPeopleModal(); });
+        const det = document.getElementById('lnAdj');
+        if (det) det.addEventListener('toggle', function () { lineupAdjOpen = det.open; });
+        el.querySelectorAll('[data-edit-proj]').forEach(function (b) { b.addEventListener('click', function () { openProjectDrawer(b.getAttribute('data-edit-proj')); }); });
+        el.querySelectorAll('input[data-adj-inc]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            const k = cb.getAttribute('data-adj-inc'); (state.lineupOverrides[k] = state.lineupOverrides[k] || {}).hidden = !cb.checked;
+            saveState(); rerender();
+          });
+        });
+        el.querySelectorAll('input[data-adj-prov]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const k = inp.getAttribute('data-adj-prov'); (state.lineupOverrides[k] = state.lineupOverrides[k] || {}).provided = inp.value || undefined;
+            saveState(); rerender();
+          });
+        });
+        const applyLp = function (inp) {
+          const p = state.projects.find(function (x) { return x.id === inp.getAttribute('data-lp'); });
+          if (!p) return;
+          const f = inp.getAttribute('data-f'); let v = inp.value;
+          if (f === 'mpr' || f === 'dc') v = Math.min(31, Math.max(1, parseInt(v, 10) || 1));
+          else if (f === 'services') v = v.trim() || 'SEO';
+          p[f] = v;
+          if (f === 'exec') syncProjectAcrossCRM(p.domain, p);
+          saveState(); rerender(); showToast('Updated ' + p.domain, false);
+        };
+        el.querySelectorAll('[data-lp]:not([data-people])').forEach(function (inp) { inp.addEventListener('change', function () { applyLp(inp); }); });
+        bindPeopleSelects(el, applyLp);
+      }
+
+      var PEOPLE_ROLES = [['execs', 'Executive'], ['pms', 'PM / Manager'], ['smo', 'SMO Team'], ['ppc', 'PPC Team']];
+      function openPeopleModal(role) {
+        role = role || 'execs';
+        openModal('Add Executive / PM',
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Role</label><select id="ppRole" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">' + PEOPLE_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (r[0] === role ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select></div>' +
+            '<div class="sm:col-span-2"><label class="block text-[11px] font-semibold text-slate-500 mb-1">Name</label><div class="flex gap-2"><input id="ppName" placeholder="e.g., Priya Sharma" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-200" /><button id="ppAdd" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Add</button></div></div>' +
+          '</div>' +
+          PEOPLE_ROLES.map(function (r) {
+            return '<div><p class="text-[11px] font-semibold text-slate-500 mb-1.5">' + r[1] + '</p><div class="flex flex-wrap gap-1.5">' +
+              (state.people[r[0]].map(function (n) { return '<span class="inline-flex items-center gap-1 pl-2.5 pr-1 py-1 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-medium">' + esc(n) + '<button data-pp-del="' + r[0] + '" data-name="' + esc(n) + '" class="h-4 w-4 rounded-full leading-none hover:bg-rose-100 hover:text-rose-600" aria-label="Remove">×</button></span>'; }).join('') || '<span class="text-[11px] text-slate-400">None yet</span>') +
+            '</div></div>';
+          }).join(''));
+        const add = function () {
+          const key = document.getElementById('ppRole').value, name = document.getElementById('ppName').value.trim();
+          if (!name) { showToast('Enter a name', true); return; }
+          if (state.people[key].some(function (x) { return x.toLowerCase() === name.toLowerCase(); })) { showToast('Already in the list', true); return; }
+          state.people[key].push(name); saveState(); syncPeople(); renderMainContent(); openPeopleModal(key); showToast(name + ' added', false);
+        };
+        document.getElementById('ppAdd').addEventListener('click', add);
+        document.getElementById('ppName').addEventListener('keydown', function (e) { if (e.key === 'Enter') add(); });
+        document.querySelectorAll('#modalBody button[data-pp-del]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            const key = b.getAttribute('data-pp-del'), name = b.getAttribute('data-name');
+            state.people[key] = state.people[key].filter(function (x) { return x !== name; });
+            saveState(); syncPeople(); renderMainContent(); openPeopleModal(document.getElementById('ppRole').value);
+          });
+        });
+      }
+
+      function renderProjects() {
+        const filtered = state.projects.filter(function (p) {
+          const matchQ = !projSearch || (p.domain + ' ' + p.pm + ' ' + p.exec + ' ' + p.services).toLowerCase().includes(projSearch.toLowerCase());
+          const matchS = projStatusFilter === 'All' || p.status === projStatusFilter || p.lifecycle === projStatusFilter;
+          return matchQ && matchS;
+        });
+
+        return '<div class="space-y-4 fade-in">' +
+          '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div class="flex flex-wrap items-center gap-2 flex-1">' +
+              '<input id="projSearchInput" value="' + esc(projSearch) + '" placeholder="Search domain, PM, executive..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-blue-500" />' +
+              '<select id="projStatusSelect" class="px-3 py-2 rounded-xl border border-slate-200 text-xs bg-white font-semibold">' +
+                ['All', 'Red', 'Yellow', 'Green', 'Active', 'On Hold', 'Closed'].map(function (o) { return '<option value="' + o + '"' + (projStatusFilter === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+              '</select>' +
+            '</div>' +
+            '<button id="projAddBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 shrink-0">+ New Project</button>' +
+          '</div>' +
+
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+            '<div class="overflow-x-auto"><table class="w-full min-w-[900px] text-left text-xs">' +
+              '<thead class="bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 uppercase"><tr>' +
+                '<th class="px-4 py-3">Project</th><th class="px-4 py-3">PM (Live Sync)</th><th class="px-4 py-3">Executive (Live Sync)</th><th class="px-4 py-3">Health</th><th class="px-4 py-3">Dates (CR / DC / MPR)</th><th class="px-4 py-3">Lifecycle</th><th class="px-4 py-3">Stop Date</th><th class="px-4 py-3 text-right">Action</th>' +
+              '</tr></thead>' +
+              '<tbody class="divide-y divide-slate-100">' +
+                filtered.map(function (p) {
+                  const muted = p.lifecycle === 'Active' ? 'hover:bg-slate-50' : 'bg-slate-50/70 opacity-75';
+                  return '<tr class="' + muted + '">' +
+                    '<td class="px-4 py-3 font-bold text-slate-900 whitespace-nowrap">' +
+                      '<button data-edit-proj="' + p.id + '" class="text-left hover:text-blue-600 hover:underline font-bold">' + esc(p.domain) + '</button>' +
+                      '<div class="text-[11px] font-normal text-slate-500">' + esc(p.services) + ' • ' + p.kw + ' KW</div>' +
+                    '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap">' +
+                      '<select data-proj-pm="' + p.id + '" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-medium min-w-[110px]">' +
+                        PM_OPTIONS.concat(PM_OPTIONS.includes(p.pm) ? [] : [p.pm]).map(function (opt) { return '<option value="' + esc(opt) + '"' + (p.pm === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }).join('') +
+                      '</select>' +
+                    '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap">' +
+                      '<select data-proj-exec="' + p.id + '" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-medium min-w-[125px]">' +
+                        EXEC_OPTIONS.concat(EXEC_OPTIONS.includes(p.exec) ? [] : [p.exec]).map(function (opt) { return '<option value="' + esc(opt) + '"' + (p.exec === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }).join('') +
+                      '</select>' +
+                    '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap">' + badge(p.status) + '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap text-slate-600">CR: ' + p.cr + ' • DC: ' + p.dc + ' • MPR: ' + p.mpr + '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap">' +
+                      '<select data-proj-lifecycle="' + p.id + '" class="px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold">' +
+                        ['Active', 'On Hold', 'Closed'].map(function (opt) { return '<option value="' + opt + '"' + (p.lifecycle === opt ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+                      '</select>' +
+                    '</td>' +
+                    '<td class="px-4 py-3 whitespace-nowrap">' +
+                      (p.lifecycle === 'Active' ? '<span class="text-slate-400">—</span>' : '<input type="date" data-proj-holddate="' + p.id + '" value="' + esc(p.holdDate || TODAY_ISO) + '" class="px-2 py-1 rounded-lg border border-slate-200 text-[11px]" />') +
+                    '</td>' +
+                    '<td class="px-4 py-3 text-right whitespace-nowrap"><button data-edit-proj="' + p.id + '" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:bg-slate-100 text-[11px] font-semibold">Edit</button></td>' +
+                  '</tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderWorkflows() {
+        return '<div class="space-y-5 fade-in">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<p class="text-xs text-slate-600">Manage onboarding &amp; recurring SOP checklists. Check off steps as they complete.</p>' +
+            '<button id="addWorkflowBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">+ New Workflow</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 lg:grid-cols-2 gap-5">' +
+            state.checklists.map(function (chk) {
+              const done = chk.steps.filter(function (s) { return s.done; }).length;
+              const pct = chk.steps.length ? Math.round((done / chk.steps.length) * 100) : 0;
+              return '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">' +
+                '<div class="px-5 py-4 border-b border-slate-100">' +
+                  '<div class="flex items-center justify-between gap-2">' +
+                    '<div><h3 class="text-sm font-bold text-slate-900">' + esc(chk.name) + '</h3><p class="text-[11px] text-slate-500">' + esc(chk.projectDomain) + ' • ' + done + '/' + chk.steps.length + ' steps done</p></div>' +
+                    '<span class="text-xs font-bold text-blue-600">' + pct + '%</span>' +
+                  '</div>' +
+                  '<div class="w-full h-1.5 rounded-full bg-slate-100 mt-3 overflow-hidden"><div class="h-full bg-blue-600 rounded-full" style="width:' + pct + '%"></div></div>' +
+                '</div>' +
+                '<div class="p-4 space-y-2 flex-1">' +
+                  chk.steps.map(function (st) {
+                    return '<label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-slate-50 cursor-pointer text-xs">' +
+                      '<input type="checkbox" data-chk-id="' + chk.id + '" data-step-id="' + st.id + '"' + (st.done ? ' checked' : '') + ' class="mt-0.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500" />' +
+                      '<span class="' + (st.done ? 'line-through text-slate-400' : 'text-slate-700 font-medium') + '">' + esc(st.text) + '</span>' +
+                    '</label>';
+                  }).join('') +
+                '</div>' +
+                '<div class="px-4 py-3 border-t border-slate-100 bg-slate-50 flex gap-2">' +
+                  '<input id="newStep_' + chk.id + '" placeholder="Add a new step..." class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white" />' +
+                  '<button data-add-step="' + chk.id + '" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-700">Add</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderCalendar() {
+        const items = state.calendarTasks.filter(function (t) {
+          if (!calShowSuppressed && isActivitySuppressed(t.project, t.date)) return false;
+          if (calScope === 'pending') return t.status === 'Pending' || t.status === 'Upcoming';
+          if (!calShowCompleted && t.status === 'Done') return false;
+          if (calStatusFilter !== 'All' && t.status !== calStatusFilter) return false;
+          return true;
+        }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); });
+
+        const scoped = state.calendarTasks.filter(function (t) { return calShowSuppressed || !isActivitySuppressed(t.project, t.date); });
+        const pendingCount = scoped.filter(function (t) { return t.status === 'Pending' || t.status === 'Upcoming'; }).length;
+        const doneCount = scoped.filter(function (t) { return t.status === 'Done'; }).length;
+        let bodyHtml = '';
+        if (calViewMode === 'table') {
+          bodyHtml = '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"><div class="overflow-x-auto"><table class="w-full min-w-[780px] table-fixed text-left text-xs">' +
+            '<thead class="bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 uppercase"><tr>' +
+              '<th class="px-4 py-3 w-28">Date</th><th class="px-4 py-3 w-14">Day</th><th class="px-4 py-3">Task / Deliverable</th><th class="px-4 py-3 w-48">Project</th><th class="px-4 py-3 w-28">Exec</th><th class="px-4 py-3 w-32">Status</th>' +
+            '</tr></thead><tbody class="divide-y divide-slate-100">' +
+            items.map(function (t) {
+              const isToday = t.date === TODAY_ISO;
+              return '<tr class="' + (isToday ? 'bg-blue-50/60' : 'hover:bg-slate-50') + '">' +
+                '<td class="px-4 py-2.5 font-semibold whitespace-nowrap">' + esc(t.date) + (isToday ? ' <span class="text-[10px] text-blue-600 font-bold">(TODAY)</span>' : '') + '</td>' +
+                '<td class="px-4 py-2.5 text-slate-500">' + esc(t.day) + '</td>' +
+                '<td class="px-4 py-2.5 font-medium text-slate-900">' + esc(t.task) + overdueTag(t) + '</td>' +
+                '<td class="px-4 py-2.5 text-slate-600 truncate">' + esc(t.project) + '</td>' +
+                '<td class="px-4 py-2.5 text-slate-600 truncate">' + esc(t.executive) + '</td>' +
+                '<td class="px-4 py-2.5"><select data-cal-status="' + t.id + '" class="w-full px-2 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold">' +
+                  ['Upcoming', 'Pending', 'Done', 'Work Hold', 'Set Reminder'].map(function (opt) { return '<option value="' + opt + '"' + (t.status === opt ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+                '</select></td>' +
+              '</tr>';
+            }).join('') + '</tbody></table></div></div>';
+        } else {
+          const groups = {};
+          items.forEach(function (t) {
+            const gk = isCarried(t) ? TODAY_ISO : t.date;
+            if (!groups[gk]) groups[gk] = { day: parseIso(gk).toLocaleDateString('en-US', { weekday: 'short' }), rows: [] };
+            groups[gk].rows.push(t);
+          });
+          bodyHtml = Object.keys(groups).sort().map(function (dt) {
+            const g = groups[dt];
+            const isToday = dt === TODAY_ISO;
+            return '<div class="bg-white rounded-2xl border ' + (isToday ? 'border-blue-300 ring-1 ring-blue-100' : 'border-slate-200') + ' shadow-sm overflow-hidden">' +
+              '<div class="px-4 py-2.5 ' + (isToday ? 'bg-blue-50 text-blue-900' : 'bg-slate-50 text-slate-800') + ' border-b border-slate-100 flex items-center justify-between text-xs font-bold">' +
+                '<span>' + esc(dt) + ' (' + esc(g.day) + ')' + (isToday ? ' — TODAY' : '') + '</span>' +
+                '<span class="text-[11px] font-medium text-slate-500">' + g.rows.length + ' task' + (g.rows.length === 1 ? '' : 's') + '</span>' +
+              '</div>' +
+              '<div class="divide-y divide-slate-100">' +
+                g.rows.map(function (t) {
+                  return '<div class="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs hover:bg-slate-50">' +
+                    '<div class="min-w-0"><p class="font-semibold text-slate-900">' + esc(t.task) + '</p><p class="text-[11px] text-slate-500">' + esc(t.project) + ' • PM: ' + esc(t.pm) + ' • Exec: ' + esc(t.executive) + '</p></div>' +
+                    '<select data-cal-status="' + t.id + '" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold shrink-0">' +
+                      ['Upcoming', 'Pending', 'Done', 'Work Hold', 'Set Reminder'].map(function (opt) { return '<option value="' + opt + '"' + (t.status === opt ? ' selected' : '') + '>' + opt + '</option>'; }).join('') +
+                    '</select>' +
+                  '</div>';
+                }).join('') +
+              '</div></div>';
+          }).join('') || '<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs text-slate-500">' + (calScope === 'pending' ? 'No pending tasks — you are all caught up! Switch to All Tasks to review completed work.' : 'No deliverables match your filter.') + '</div>';
+        }
+
+        return '<div class="space-y-4 fade-in">' +
+          '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">' +
+            '<div class="flex flex-wrap items-center gap-2">' +
+              '<div class="inline-flex rounded-xl border border-slate-200 overflow-hidden text-xs font-semibold">' +
+              '<button id="calScopePending" class="px-3 py-1.5 ' + (calScope === 'pending' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50') + '">Pending Tasks (' + pendingCount + ')</button>' +
+              '<button id="calScopeAll" class="px-3 py-1.5 ' + (calScope === 'all' ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 hover:bg-slate-50') + '">All Tasks</button></div>' +
+              '<button id="calModeGrouped" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ' + (calViewMode === 'grouped' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200') + '">Grouped by Date</button>' +
+              '<button id="calModeTable" class="px-3 py-1.5 rounded-xl text-xs font-semibold border ' + (calViewMode === 'table' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200') + '">Aligned Table</button>' +
+              (calScope === 'all' ? '<select id="calStatusFilter" class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs bg-white font-semibold">' +
+                ['All', 'Pending', 'Upcoming', 'Done', 'Work Hold'].map(function (o) { return '<option value="' + o + '"' + (calStatusFilter === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') +
+              '</select>' : '') +
+              (calScope === 'all' ? '<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 ml-1 cursor-pointer"><input type="checkbox" id="calShowCompleted"' + (calShowCompleted ? ' checked' : '') + ' /> Show completed tasks (' + doneCount + ')</label>' : '') +
+              '<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 ml-1 cursor-pointer"><input type="checkbox" id="calShowSuppressed"' + (calShowSuppressed ? ' checked' : '') + ' /> Show Hold/Closed</label>' +
+            '</div>' +
+            '<button id="addDeliverableBtn" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">+ Add Deliverable</button>' +
+          '</div>' +
+          '<div class="space-y-4">' + bodyHtml + '</div>' +
+        '</div>';
+      }
+
+      function renderEmails() {
+        const templates = [
+          { title: 'GA / GSC: Website Already Has Analytics', to: 'PM', body: 'Hi ' + emailVars.pm + ',\n\nThe website already has analytics. Please share Analytics and Search Console access (and Bing Webmaster Tools access) at mozwebmediaanalytics@gmail.com.\n\nThanks,\nKirti' },
+          { title: 'GA / GSC: Website Does Not Have Analytics', to: 'PM', body: 'Hi ' + emailVars.pm + ',\n\nThe website does not have analytics. Please let us know if we can set up a new account.\n\nThanks,\nKirti' },
+          { title: '24h Reminder: Pending Credentials / Approval', to: 'PM', body: 'Hi ' + emailVars.pm + ',\n\nThis is a reminder that pending credentials/approval for ' + emailVars.project + ' is still awaited. Please share it at the earliest so we can move ahead.\n\nThanks,\nKirti' },
+          { title: '24h Reminder: Pending Content', to: 'Rupali Mam', body: "Hello Ma'am,\n\nThis is a reminder about the pending content for " + emailVars.project + ". The deadline was " + emailVars.date + ". Please share the status at the earliest.\n\nThanks,\nKirti" },
+          { title: 'Executive: Off-Page Login', to: 'Executive', body: 'Hi ' + emailVars.exec + ',\n\nPlease find the login to be used for off-page activities for ' + emailVars.project + '. Kindly ensure none of these are changed.\n\nThanks,\nKirti' },
+          { title: '15-Day / DC Report', to: 'PM (CC Rupali Mam)', body: 'Hi ' + emailVars.pm + ',\n\nPlease find the 15 days report for ' + emailVars.project + ' attached.\n\nThanks,\nKirti' },
+          { title: 'Monthly Report (MPR)', to: 'PM (CC Rupali Mam + Patrick Sir)', body: 'Hi ' + emailVars.pm + ',\n\nPlease find the monthly report for ' + emailVars.project + ' attached. Rankings were verified by me.\n\nThanks,\nKirti' },
+          { title: 'Weekly Reporting Lineup', to: 'Rupali Mam', body: buildLineupEmail(generateLineup()).plain }
+        ];
+
+        return '<div class="space-y-5 fade-in">' +
+          '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Project</label><input id="evProject" value="' + esc(emailVars.project) + '" class="w-full px-3 py-1.5 rounded-lg border border-slate-200" /></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">PM</label><input id="evPm" value="' + esc(emailVars.pm) + '" class="w-full px-3 py-1.5 rounded-lg border border-slate-200" /></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Executive</label><input id="evExec" value="' + esc(emailVars.exec) + '" class="w-full px-3 py-1.5 rounded-lg border border-slate-200" /></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label><input id="evDate" value="' + esc(emailVars.date) + '" class="w-full px-3 py-1.5 rounded-lg border border-slate-200" /></div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 md:grid-cols-2 gap-4">' +
+            templates.map(function (tpl, idx) {
+              return '<div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col">' +
+                '<div class="flex items-start justify-between gap-2 mb-2"><div><h3 class="text-xs font-bold text-slate-900">' + esc(tpl.title) + '</h3><p class="text-[11px] text-slate-500">To: ' + esc(tpl.to) + '</p></div>' +
+                '<button data-copy-tpl="' + idx + '" class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-100 text-[11px] font-semibold shrink-0">Copy</button></div>' +
+                '<pre class="flex-1 bg-slate-50 rounded-xl p-3 text-[11px] text-slate-700 whitespace-pre-wrap font-sans border border-slate-100">' + esc(tpl.body) + '</pre>' +
+              '</div>';
+            }).join('') +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderKpi() {
+        return '<div class="space-y-6 fade-in">' +
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+            '<div class="px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Executive KPI Tracker (Dec 2026)</h3></div>' +
+            '<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-xs">' +
+              '<thead class="bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 uppercase"><tr><th class="px-4 py-3">Executive</th><th class="px-4 py-3">Monthly Quota</th><th class="px-4 py-3">Daily Pace</th><th class="px-4 py-3">COC Gap</th><th class="px-4 py-3">Status</th></tr></thead>' +
+              '<tbody class="divide-y divide-slate-100">' +
+                state.execKpis.map(function (k) {
+                  return '<tr class="hover:bg-slate-50"><td class="px-4 py-3 font-bold text-slate-900">' + esc(k.exec) + '</td><td class="px-4 py-3 text-slate-700">' + esc(k.quota) + '</td><td class="px-4 py-3 text-slate-600">' + esc(k.dailyPace) + '</td><td class="px-4 py-3 text-slate-600">' + esc(k.coc) + '</td><td class="px-4 py-3">' + badge(k.score === 'On Track' ? 'Green' : k.score === 'Work Hold' ? 'Work Hold' : 'Yellow') + '</td></tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+          '</div>' +
+
+          '<div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">' +
+            '<div class="px-5 py-4 border-b border-slate-100"><h3 class="text-sm font-bold text-slate-900">Off-Page Credentials Sync Log</h3><p class="text-xs text-slate-500">Approved recovery phone: 9910621725 • Recovery email: rupali@mozwebmedia.com</p></div>' +
+            '<div class="overflow-x-auto"><table class="w-full min-w-[640px] text-left text-xs">' +
+              '<thead class="bg-slate-50 border-b border-slate-100 text-[11px] text-slate-500 uppercase"><tr><th class="px-4 py-3">Project</th><th class="px-4 py-3">Executive</th><th class="px-4 py-3">Drive Synced?</th><th class="px-4 py-3">Disclaimer Sent?</th></tr></thead>' +
+              '<tbody class="divide-y divide-slate-100">' +
+                state.credentials.map(function (c) {
+                  return '<tr class="hover:bg-slate-50"><td class="px-4 py-2.5 font-semibold text-slate-900">' + esc(c.domain) + '</td><td class="px-4 py-2.5 text-slate-600">' + esc(c.exec) + '</td>' +
+                    '<td class="px-4 py-2.5"><input type="checkbox" data-cred-drive="' + c.id + '"' + (c.driveSynced ? ' checked' : '') + ' /></td>' +
+                    '<td class="px-4 py-2.5"><input type="checkbox" data-cred-disc="' + c.id + '"' + (c.disclaimerSent ? ' checked' : '') + ' /></td></tr>';
+                }).join('') +
+              '</tbody></table></div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      /* Modals & Drawers */
+      function openProjectDrawer(projId) {
+        const p = state.projects.find(function (x) { return x.id === projId; });
+        if (!p) return;
+        openDrawer('Edit ' + p.domain,
+          '<div class="space-y-3">' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Domain</label><input id="edDomain" value="' + esc(p.domain) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">PM</label><select id="edPm" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">' + PM_OPTIONS.concat(PM_OPTIONS.includes(p.pm) ? [] : [p.pm]).map(function (opt) { return '<option value="' + esc(opt) + '"' + (p.pm === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }).join('') + '</select></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Executive</label><select id="edExec" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">' + EXEC_OPTIONS.concat(EXEC_OPTIONS.includes(p.exec) ? [] : [p.exec]).map(function (opt) { return '<option value="' + esc(opt) + '"' + (p.exec === opt ? ' selected' : '') + '>' + esc(opt) + '</option>'; }).join('') + '</select></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Services</label><input id="edServices" value="' + esc(p.services) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Keywords</label><input id="edKw" type="number" value="' + p.kw + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-3">' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Health</label><select id="edStatus" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">' + ['Red', 'Yellow', 'Green'].map(function (o) { return '<option' + (p.status === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Lifecycle</label><select id="edLifecycle" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white">' + ['Active', 'On Hold', 'Closed'].map(function (o) { return '<option' + (p.lifecycle === o ? ' selected' : '') + '>' + o + '</option>'; }).join('') + '</select></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Stop Date</label><input id="edHoldDate" type="date" value="' + esc(p.holdDate || '') + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '</div>' +
+            '<div class="grid grid-cols-3 gap-3">' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">CR Day</label><input id="edCr" type="number" value="' + p.cr + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">DC Day</label><input id="edDc" type="number" value="' + p.dc + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">MPR Day</label><input id="edMpr" type="number" value="' + p.mpr + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '</div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Monthly Content Rule</label><input id="edContent" value="' + esc(p.content) + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Next Action / Notes</label><textarea id="edNextAction" rows="2" class="w-full px-3 py-2 rounded-xl border border-slate-200">' + esc(p.nextAction) + '</textarea></div>' +
+            '<div class="pt-3 flex items-center justify-between gap-2 border-t border-slate-100">' +
+              '<button id="drDelete" class="px-3 py-2 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 font-semibold">Delete Project</button>' +
+              '<button id="drSave" class="px-5 py-2 rounded-xl bg-blue-600 text-white hover:bg-blue-700 font-semibold">Save &amp; Sync</button>' +
+            '</div>' +
+          '</div>'
+        );
+
+        document.getElementById('drSave').addEventListener('click', function () {
+          const oldDomain = p.domain;
+          const newDomain = document.getElementById('edDomain').value.trim();
+          if (!newDomain) { showToast('Domain cannot be empty.', true); return; }
+          p.domain = newDomain;
+          p.pm = document.getElementById('edPm').value;
+          p.exec = document.getElementById('edExec').value;
+          p.services = document.getElementById('edServices').value.trim() || 'SEO';
+          p.kw = Number(document.getElementById('edKw').value) || 0;
+          p.status = document.getElementById('edStatus').value;
+          p.lifecycle = document.getElementById('edLifecycle').value;
+          p.holdDate = p.lifecycle === 'Active' ? '' : (document.getElementById('edHoldDate').value || TODAY_ISO);
+          p.cr = Number(document.getElementById('edCr').value) || 1;
+          p.dc = Number(document.getElementById('edDc').value) || 15;
+          p.mpr = Number(document.getElementById('edMpr').value) || 25;
+          p.content = document.getElementById('edContent').value.trim();
+          p.nextAction = document.getElementById('edNextAction').value.trim();
+          syncProjectAcrossCRM(oldDomain, p);
+          saveState();
+          closeDrawer();
+          renderMainContent();
+          showToast('Saved & synced ' + p.domain, false);
+        });
+
+        document.getElementById('drDelete').addEventListener('click', function () {
+          state.projects = state.projects.filter(function (x) { return x.id !== p.id; });
+          saveState();
+          closeDrawer();
+          renderMainContent();
+          showToast('Deleted ' + p.domain, false);
+        });
+      }
+
+      function openNewProjectModal() {
+        const ip = function (id, val, type, ph) { return '<input id="' + id + '"' + (type ? ' type="' + type + '"' : '') + ' value="' + esc(val) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' class="w-full px-3 py-2 rounded-xl border border-slate-200" />'; };
+        const sc = 'w-full px-3 py-2 rounded-xl border border-slate-200 bg-white';
+        openModal('Add New Project',
+          '<div class="space-y-3">' + fld('Domain *', ip('npDomain', '', '', 'example.com')) +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">' +
+              fld('Type of reporting', ip('npServices', 'SEO')) + fld('Keywords', ip('npKw', 10, 'number')) +
+              fld('PM', peopleSelect('id="npPm"', 'pms', 'Sam', false, sc)) + fld('Manager', peopleSelect('id="npManager"', 'pms', 'Kirti', false, sc)) +
+              fld('Executive', peopleSelect('id="npExec"', 'execs', '(not assigned)', false, sc)) + fld('SMO team', peopleSelect('id="npSmo"', 'smo', '', true, sc)) +
+              fld('PPC team', peopleSelect('id="npPpc"', 'ppc', '', true, sc)) + '<div></div>' +
+              fld('Monthly report day (1–31)', ip('npMpr', 25, 'number')) + fld('15-day (DC) report day (1–31)', ip('npDc', 10, 'number')) +
+            '</div>' +
+            '<div class="pt-3 flex justify-end gap-2"><button id="npCancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button><button id="npCreate" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Create Project</button></div>' +
+          '</div>'
+        );
+        bindPeopleSelects(document.getElementById('modalBody'));
+        document.getElementById('npCancel').addEventListener('click', closeModal);
+        document.getElementById('npCreate').addEventListener('click', function () {
+          const v = function (id) { return document.getElementById(id).value; };
+          const domain = v('npDomain').trim();
+          if (!domain) { showToast('Enter a domain name', true); return; }
+          if (findProjectByDomain(domain)) { showToast('That project already exists', true); return; }
+          const day = function (id, d) { return Math.min(31, Math.max(1, parseInt(v(id), 10) || d)); };
+          const exec = v('npExec');
+          state.projects.unshift({
+            id: uid('p'), domain: domain, pm: v('npPm'), manager: v('npManager'), exec: exec, smo: v('npSmo'), ppc: v('npPpc'),
+            services: v('npServices').trim() || 'SEO', kw: Number(v('npKw')) || 10,
+            status: 'Yellow', cr: 1, dc: day('npDc', 10), mpr: day('npMpr', 25), content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'Start onboarding workflow', lifecycle: 'Active', holdDate: ''
+          });
+          state.credentials.push({ id: uid('cr'), domain: domain, exec: exec, gmail: '', recoveryPhone: '9910621725', recoveryEmail: 'rupali@mozwebmedia.com', driveSynced: false, disclaimerSent: false });
+          saveState();
+          closeModal();
+          if (activeTab === 'lineup') renderMainContent(); else switchTab('projects');
+          showToast('Created ' + domain, false);
+        });
+      }
+
+      function openNewDeliverableModal() {
+        openModal('Add Deliverable',
+          '<div class="space-y-3">' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Task / Deliverable *</label><input id="ndTask" placeholder="e.g., Send MPR report" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '<div class="grid grid-cols-2 gap-3">' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Date</label><input id="ndDate" type="date" value="' + TODAY_ISO + '" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+              '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Project</label><select id="ndProject" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"><option>All projects</option>' + state.projects.map(function (p) { return '<option>' + esc(p.domain) + '</option>'; }).join('') + '</select></div>' +
+            '</div>' +
+            '<div class="pt-3 flex justify-end gap-2"><button id="ndCancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button><button id="ndSave" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Add Deliverable</button></div>' +
+          '</div>'
+        );
+        document.getElementById('ndCancel').addEventListener('click', closeModal);
+        document.getElementById('ndSave').addEventListener('click', function () {
+          const task = document.getElementById('ndTask').value.trim();
+          if (!task) { showToast('Task is required', true); return; }
+          const dt = document.getElementById('ndDate').value || TODAY_ISO;
+          const projName = document.getElementById('ndProject').value;
+          const p = findProjectByDomain(projName);
+          const dayName = new Date(dt + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short' });
+          state.calendarTasks.push({ id: uid('c'), date: dt, day: dayName, task, project: projName, pm: p ? p.pm : '-', executive: p ? p.exec : '-', status: 'Pending' });
+          saveState();
+          closeModal();
+          renderMainContent();
+          showToast('Deliverable added', false);
+        });
+      }
+
+      function openNewWorkflowModal() {
+        openModal('Create Custom Workflow',
+          '<div class="space-y-3">' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Workflow Name *</label><input id="nwName" placeholder="e.g., Monthly Audit Checklist" class="w-full px-3 py-2 rounded-xl border border-slate-200" /></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Project</label><select id="nwProject" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white"><option>All projects</option>' + state.projects.map(function (p) { return '<option>' + esc(p.domain) + '</option>'; }).join('') + '</select></div>' +
+            '<div><label class="block text-[11px] font-semibold text-slate-500 mb-1">Steps (one per line)</label><textarea id="nwSteps" rows="4" placeholder="Step 1\nStep 2\nStep 3" class="w-full px-3 py-2 rounded-xl border border-slate-200"></textarea></div>' +
+            '<div class="pt-3 flex justify-end gap-2"><button id="nwCancel" class="px-4 py-2 rounded-xl border border-slate-200 font-semibold">Cancel</button><button id="nwSave" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">Create Workflow</button></div>' +
+          '</div>'
+        );
+        document.getElementById('nwCancel').addEventListener('click', closeModal);
+        document.getElementById('nwSave').addEventListener('click', function () {
+          const name = document.getElementById('nwName').value.trim();
+          if (!name) { showToast('Name is required', true); return; }
+          const lines = document.getElementById('nwSteps').value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+          state.checklists.unshift({ id: uid('wf'), name, projectDomain: document.getElementById('nwProject').value, steps: (lines.length ? lines : ['Kickoff step']).map(function (t) { return { id: uid('st'), text: t, done: false }; }) });
+          saveState();
+          closeModal();
+          renderMainContent();
+          showToast('Workflow created', false);
+        });
+      }
+
+      /* Render & Bind */
+      function renderMainContent() {
+        const el = document.getElementById('mainContent');
+        if (activeTab === 'dashboard') {
+          el.innerHTML = renderDashboard();
+          const b1 = document.getElementById('dashOpenLineup'); if (b1) b1.addEventListener('click', function () { switchTab('lineup'); });
+          const b2 = document.getElementById('dashOpenCalendar'); if (b2) b2.addEventListener('click', function () { switchTab('calendar'); });
+          const b3 = document.getElementById('dashTodayCalendar'); if (b3) b3.addEventListener('click', function () { switchTab('calendar'); });
+          el.querySelectorAll('select[data-dash-task-status]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              changeTaskStatus(sel, sel.getAttribute('data-dash-task-status'), function (v) { return 'Updated to ' + v; });
+            });
+          });
+        } else if (activeTab === 'lineup') {
+          el.innerHTML = renderLineup();
+          bindLineup(el);
+        } else if (activeTab === 'lineup_old') {
+          el.innerHTML = renderLineup();
+          const cBtn = document.getElementById('copyLineupEmailBtn');
+          if (cBtn) cBtn.addEventListener('click', function () { copyText(document.getElementById('lineupEmailPreview').textContent); });
+          el.querySelectorAll('select[data-lineup-status]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              const r = state.lineupRows.find(function (x) { return x.id === sel.getAttribute('data-lineup-status'); });
+              if (r) { r.status = sel.value; saveState(); renderMainContent(); showToast('Lineup updated', false); }
+            });
+          });
+        } else if (activeTab === 'projects') {
+          el.innerHTML = renderProjects();
+          const sInp = document.getElementById('projSearchInput');
+          if (sInp) sInp.addEventListener('input', function () { projSearch = sInp.value; renderMainContent(); const nf = document.getElementById('projSearchInput'); if (nf) { nf.focus(); nf.setSelectionRange(nf.value.length, nf.value.length); } });
+          const sSel = document.getElementById('projStatusSelect');
+          if (sSel) sSel.addEventListener('change', function () { projStatusFilter = sSel.value; renderMainContent(); });
+          const aBtn = document.getElementById('projAddBtn');
+          if (aBtn) aBtn.addEventListener('click', openNewProjectModal);
+          el.querySelectorAll('[data-edit-proj]').forEach(function (btn) {
+            btn.addEventListener('click', function () { openProjectDrawer(btn.getAttribute('data-edit-proj')); });
+          });
+          el.querySelectorAll('select[data-proj-pm]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              const p = state.projects.find(function (x) { return x.id === sel.getAttribute('data-proj-pm'); });
+              if (p) { p.pm = sel.value; syncProjectAcrossCRM(p.domain, p); saveState(); showToast('PM synced across CRM', false); }
+            });
+          });
+          el.querySelectorAll('select[data-proj-exec]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              const p = state.projects.find(function (x) { return x.id === sel.getAttribute('data-proj-exec'); });
+              if (p) { p.exec = sel.value; syncProjectAcrossCRM(p.domain, p); saveState(); showToast('Executive synced across CRM', false); }
+            });
+          });
+          el.querySelectorAll('select[data-proj-lifecycle]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              const p = state.projects.find(function (x) { return x.id === sel.getAttribute('data-proj-lifecycle'); });
+              if (p) { p.lifecycle = sel.value; p.holdDate = sel.value === 'Active' ? '' : (p.holdDate || TODAY_ISO); saveState(); renderMainContent(); showToast(p.domain + ' set to ' + p.lifecycle, false); }
+            });
+          });
+          el.querySelectorAll('input[data-proj-holddate]').forEach(function (inp) {
+            inp.addEventListener('change', function () {
+              const p = state.projects.find(function (x) { return x.id === inp.getAttribute('data-proj-holddate'); });
+              if (p) { p.holdDate = inp.value; saveState(); showToast('Stop date updated', false); }
+            });
+          });
+        } else if (activeTab === 'workflows') {
+          el.innerHTML = renderWorkflows();
+          const wBtn = document.getElementById('addWorkflowBtn'); if (wBtn) wBtn.addEventListener('click', openNewWorkflowModal);
+          el.querySelectorAll('input[data-chk-id]').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+              const chk = state.checklists.find(function (x) { return x.id === cb.getAttribute('data-chk-id'); });
+              if (chk) {
+                const st = chk.steps.find(function (s) { return s.id === cb.getAttribute('data-step-id'); });
+                if (st) { st.done = cb.checked; saveState(); renderMainContent(); }
+              }
+            });
+          });
+          el.querySelectorAll('button[data-add-step]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const id = btn.getAttribute('data-add-step');
+              const inp = document.getElementById('newStep_' + id);
+              const val = inp ? inp.value.trim() : '';
+              if (!val) return;
+              const chk = state.checklists.find(function (x) { return x.id === id; });
+              if (chk) { chk.steps.push({ id: uid('st'), text: val, done: false }); saveState(); renderMainContent(); showToast('Step added', false); }
+            });
+          });
+        } else if (activeTab === 'calendar') {
+          el.innerHTML = renderCalendar();
+          document.getElementById('calScopePending').addEventListener('click', function () { calScope = 'pending'; renderMainContent(); });
+          document.getElementById('calScopeAll').addEventListener('click', function () { calScope = 'all'; renderMainContent(); });
+          const scEl = document.getElementById('calShowCompleted'); if (scEl) scEl.addEventListener('change', function (e) { calShowCompleted = e.target.checked; renderMainContent(); });
+          document.getElementById('calModeGrouped').addEventListener('click', function () { calViewMode = 'grouped'; renderMainContent(); });
+          document.getElementById('calModeTable').addEventListener('click', function () { calViewMode = 'table'; renderMainContent(); });
+          const sfEl = document.getElementById('calStatusFilter'); if (sfEl) sfEl.addEventListener('change', function (e) { calStatusFilter = e.target.value; renderMainContent(); });
+          document.getElementById('calShowSuppressed').addEventListener('change', function (e) { calShowSuppressed = e.target.checked; renderMainContent(); });
+          document.getElementById('addDeliverableBtn').addEventListener('click', openNewDeliverableModal);
+          el.querySelectorAll('select[data-cal-status]').forEach(function (sel) {
+            sel.addEventListener('change', function () {
+              changeTaskStatus(sel, sel.getAttribute('data-cal-status'), function () { return 'Status updated'; });
+            });
+          });
+        } else if (activeTab === 'emails') {
+          el.innerHTML = renderEmails();
+          ['evProject', 'evPm', 'evExec', 'evDate'].forEach(function (id) {
+            const inp = document.getElementById(id);
+            if (inp) inp.addEventListener('input', function () {
+              emailVars.project = document.getElementById('evProject').value;
+              emailVars.pm = document.getElementById('evPm').value;
+              emailVars.exec = document.getElementById('evExec').value;
+              emailVars.date = document.getElementById('evDate').value;
+              renderMainContent();
+            });
+          });
+          el.querySelectorAll('button[data-copy-tpl]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const pre = btn.closest('div.bg-white').querySelector('pre');
+              if (pre) copyText(pre.textContent);
+            });
+          });
+        } else if (activeTab === 'kpi') {
+          el.innerHTML = renderKpi();
+          el.querySelectorAll('input[data-cred-drive]').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+              const c = state.credentials.find(function (x) { return x.id === cb.getAttribute('data-cred-drive'); });
+              if (c) { c.driveSynced = cb.checked; saveState(); }
+            });
+          });
+          el.querySelectorAll('input[data-cred-disc]').forEach(function (cb) {
+            cb.addEventListener('change', function () {
+              const c = state.credentials.find(function (x) { return x.id === cb.getAttribute('data-cred-disc'); });
+              if (c) { c.disclaimerSent = cb.checked; saveState(); }
+            });
+          });
+        }
+      }
+
+      /* Bootstrap */
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('openSidebarBtn').addEventListener('click', openMobileSidebar);
+        document.getElementById('closeSidebarBtn').addEventListener('click', closeMobileSidebar);
+        document.getElementById('sidebarBackdrop').addEventListener('click', closeMobileSidebar);
+        document.getElementById('drawerCloseBtn').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+        document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+        document.getElementById('modalBackdrop').addEventListener('click', function (e) { if (e.target.id === 'modalBackdrop') closeModal(); });
+        document.getElementById('globalNewProjBtn').addEventListener('click', openNewProjectModal);
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') { closeDrawer(); closeModal(); }
+        });
+
+        document.getElementById('exportBackupBtn').addEventListener('click', function () {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'seo-workflow-crm-backup.json';
+          a.click();
+          showToast('Backup exported!', false);
+        });
+
+        document.getElementById('importBackupInput').addEventListener('change', function (e) {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = function () {
+            try {
+              const parsed = JSON.parse(reader.result);
+              if (parsed && Array.isArray(parsed.projects)) {
+                state = migrateState(parsed); syncPeople();
+                saveState();
+                renderMainContent();
+                showToast('Backup imported!', false);
+              }
+            } catch (err) {
+              showToast('Invalid JSON backup', true);
+            }
+          };
+          reader.readAsText(file);
+        });
+
+        document.getElementById('resetDataBtn').addEventListener('click', function () {
+          state = buildDefaultState(); syncPeople();
+          saveState();
+          renderMainContent();
+          showToast('Demo data restored', false);
+        });
+
+        document.getElementById('reorderBtn').addEventListener('click', function () { navEditMode = !navEditMode; renderNav(); });
+        document.getElementById('resetOrderBtn').addEventListener('click', function () { state.navOrder = NAV_ITEMS.map(function (n) { return n.id; }); saveState(); renderNav(); showToast('Menu order reset', false); });
+        renderNav();
+        renderMainContent();
+      });
+    })();
+  </script>
+</body>
+</html>
