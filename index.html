@@ -3,649 +3,1137 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SEO Operations & Workflow CRM — Kirti</title>
+  <title>SEO Ops & Reporting Suite — Kirti Munjal</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    .badge-red { background: #fee2e2; color: #991b1b; }
-    .badge-yellow { background: #fef3c7; color: #92400e; }
-    .badge-green { background: #dcfce7; color: #166534; }
-    .badge-gray { background: #e2e8f0; color: #334155; }
-    .badge-blue { background: #dbeafe; color: #1e40af; }
-    .tab-active { background: #1e293b; color: #ffffff; }
-    table { border-collapse: collapse; width: 100%; }
+    :root { --sidebar-bg: #0f172a; }
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    .sidebar-scroll::-webkit-scrollbar { width: 6px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.35); border-radius: 9999px; }
+    @media (max-width: 640px) {
+      .modal-card input,
+      .modal-card select,
+      .modal-card textarea,
+      .modal-card button.form-control {
+        min-height: 44px;
+        font-size: 16px;
+      }
+    }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col md:flex-row">
-
-  <!-- Sidebar -->
-  <aside class="w-full md:w-64 bg-slate-900 text-slate-200 flex flex-col shrink-0">
-    <div class="p-5 border-b border-slate-800">
-      <h1 class="text-lg font-bold text-white tracking-tight">SEO Workflow CRM</h1>
-      <p class="text-xs text-slate-400 mt-1">Kirti • Automated GitHub Edition</p>
-      <div class="mt-3 text-[11px] bg-slate-800 rounded px-2.5 py-1.5 text-emerald-400 flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
-        Auto-save & 9:30 PM Alert Active
-      </div>
-    </div>
-
-    <nav class="flex-1 p-3 space-y-1" id="navMenu">
-      <button data-tab="dashboard" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium tab-active">Dashboard</button>
-      <button data-tab="projects" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">Projects CRM</button>
-      <button data-tab="calendar" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">Calendar & Deliverables</button>
-      <button data-tab="lineup" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">Reporting Lineup</button>
-      <button data-tab="workflows" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">Workflow Checklists</button>
-      <button data-tab="emails" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">Email Templates</button>
-      <button data-tab="automation" class="nav-btn w-full text-left px-3 py-2 rounded-lg text-sm font-medium hover:bg-slate-800">GitHub Automation</button>
-    </nav>
-
-    <div class="p-3 border-t border-slate-800 space-y-2">
-      <button id="btnExport" class="w-full bg-slate-800 hover:bg-slate-700 text-xs py-2 rounded-lg font-medium">Export Backup (JSON)</button>
-      <label class="block w-full bg-slate-800 hover:bg-slate-700 text-xs py-2 rounded-lg font-medium text-center cursor-pointer">
-        Import Backup (JSON)
-        <input type="file" id="importFile" accept=".json" class="hidden" />
-      </label>
-      <button id="btnTriggerAlert" class="w-full bg-amber-600 hover:bg-amber-500 text-white text-xs py-2 rounded-lg font-medium">Test 9:30 PM Popup</button>
-      <button id="btnReset" class="w-full text-slate-400 hover:text-white text-[11px] py-1">Reset to Initial Backup</button>
-    </div>
-  </aside>
-
-  <!-- Main Content -->
-  <main class="flex-1 p-4 md:p-6 overflow-x-hidden">
-    <div id="app" class="max-w-7xl mx-auto space-y-6"></div>
-  </main>
-
-  <!-- 9:30 PM Pending Tasks Popup Modal -->
-  <div id="alertModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-amber-500 text-white px-5 py-4 flex justify-between items-center">
+<body class="bg-slate-100 text-slate-900 antialiased">
+  <div id="app" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between bg-[#0f172a] text-white px-4 py-3 shadow">
+      <div class="flex items-center gap-2.5">
+        <button id="mobileMenuBtn" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700" aria-label="Toggle menu">☰</button>
         <div>
-          <h3 class="font-bold text-base">9:30 PM Daily Pending Task Alert</h3>
-          <p class="text-xs text-amber-100">Review pending tasks before sending EOD report</p>
+          <div class="font-semibold text-sm leading-tight">SEO Ops Suite</div>
+          <div class="text-[11px] text-slate-400">Kirti Munjal · SEO Manager</div>
         </div>
-        <button id="closeAlertModal" class="text-white hover:text-amber-100 text-xl font-bold">&times;</button>
       </div>
-      <div class="p-5 space-y-4">
-        <div id="alertBody" class="text-sm text-slate-700 space-y-2 max-h-64 overflow-y-auto"></div>
-        <div class="flex gap-2 justify-end pt-2 border-t">
-          <button id="btnCopyEod" class="px-4 py-2 bg-slate-900 text-white text-xs font-medium rounded-lg hover:bg-slate-800">Copy EOD Report</button>
-          <a id="btnMailtoEod" href="#" class="px-4 py-2 bg-blue-600 text-white text-xs font-medium rounded-lg hover:bg-blue-700">Open in Gmail / Mail</a>
+      <span id="mobilePendingBadge" class="px-2.5 py-1 text-xs rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40">0 pending</span>
+    </header>
+
+    <!-- Sidebar Backdrop (mobile) -->
+    <div id="sidebarBackdrop" class="fixed inset-0 bg-slate-950/60 z-30 hidden lg:hidden"></div>
+
+    <!-- Left Sidebar (#0f172a) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-64 shrink-0 bg-[#0f172a] text-slate-200 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-bold tracking-wide text-white">SEO Ops & Lineup</div>
+          <div class="text-xs text-slate-400">Kirti Munjal · SEO Manager</div>
         </div>
+        <button id="closeSidebarBtn" class="lg:hidden p-1.5 rounded text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- Reorder Controls -->
+      <div class="px-3 pt-3 pb-2 border-b border-slate-800/80">
+        <div class="flex items-center gap-1.5">
+          <button id="reorderToggleBtn" class="flex-1 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 transition">
+            ⇅ Reorder
+          </button>
+          <button id="reorderDoneBtn" class="hidden px-2.5 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white">
+            Done
+          </button>
+          <button id="reorderResetBtn" class="hidden px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <nav id="navMenu" class="flex-1 overflow-y-auto sidebar-scroll p-3 space-y-1"></nav>
+
+      <div class="p-3 border-t border-slate-800 text-[11px] text-slate-400">
+        Local state saved automatically.
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 space-y-6">
+      <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-sm shadow-lg border border-slate-700"></div>
+      <div id="viewContainer"></div>
+    </main>
+  </div>
+
+  <!-- Reminder Date Picker Modal -->
+  <div id="reminderModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">🔔 Set Reminder</h3>
+        <button id="reminderCancelX" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <p id="reminderTaskLabel" class="text-xs text-slate-600"></p>
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Reminder Date (today or later)</label>
+        <input id="reminderDateInput" type="date" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+        <p id="reminderError" class="text-xs text-rose-600 mt-1 hidden">Please pick today or a future date.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="reminderCancelBtn" class="px-3.5 py-2 text-sm rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button id="reminderSaveBtn" class="px-4 py-2 text-sm rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-medium">Save Reminder</button>
       </div>
     </div>
   </div>
 
-  <!-- Add Task / Project Modal -->
-  <div id="formModal" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden">
-      <div class="bg-slate-900 text-white px-5 py-3 flex justify-between items-center">
-        <h3 id="formModalTitle" class="font-semibold text-sm">Add Item</h3>
-        <button id="closeFormModal" class="text-slate-300 hover:text-white text-xl font-bold">&times;</button>
+  <!-- Add / Edit Project Modal -->
+  <div id="projectModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-xl max-w-xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 id="projectModalTitle" class="text-base font-semibold text-slate-900">Add Project</h3>
+        <button onclick="closeProjectModal()" class="text-slate-400 hover:text-slate-700">✕</button>
       </div>
-      <div id="formModalBody" class="p-5"></div>
+      <form id="projectForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+        <input type="hidden" id="projId" />
+        <div class="sm:col-span-2">
+          <label class="block text-xs font-medium text-slate-700 mb-1">Project / Domain</label>
+          <input id="projName" required class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="e.g. example.com" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Monthly Day (1–31)</label>
+          <input id="projMonthlyDay" type="number" min="1" max="31" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="e.g. 13" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">15-Day (DC) Day (1–31)</label>
+          <input id="projDcDay" type="number" min="1" max="31" class="w-full rounded-lg border border-slate-300 px-3 py-2" placeholder="e.g. 14" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Type of Reporting</label>
+          <input id="projType" class="w-full rounded-lg border border-slate-300 px-3 py-2" value="SEO" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Lifecycle Status</label>
+          <select id="projStatus" class="w-full rounded-lg border border-slate-300 px-3 py-2">
+            <option value="Active">Active</option>
+            <option value="On Hold">On Hold</option>
+            <option value="Closed">Closed</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Manager / PM</label>
+          <select id="projManager" data-roster="managers" class="roster-select w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">Executive</label>
+          <select id="projExecutive" data-roster="executives" class="roster-select w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">SMO Team</label>
+          <select id="projSmo" data-roster="smo" class="roster-select w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 mb-1">PPC Team</label>
+          <select id="projPpc" data-roster="ppc" class="roster-select w-full rounded-lg border border-slate-300 px-3 py-2"></select>
+        </div>
+        <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProjectModal()" class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 text-white font-medium">Save Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Executive / PM / SMO / PPC Roster Manager Modal -->
+  <div id="rosterModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
+    <div class="modal-card bg-white rounded-2xl shadow-xl max-w-2xl w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-semibold text-slate-900">Manage Executives, PMs, SMO & PPC</h3>
+        <button onclick="closeRosterModal()" class="text-slate-400 hover:text-slate-700">✕</button>
+      </div>
+      <div id="rosterSections" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"></div>
+      <div class="flex justify-end">
+        <button onclick="closeRosterModal()" class="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium">Done</button>
+      </div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'seo_crm_github_state_v1';
-    const REPORT_EMAIL = 'kirti.mozwebmedia@gmail.com';
-    const PMS = ['Kirti', 'Sam', 'Shiv', 'Steve', 'Patrick sir', 'Rupali Mam', 'Unassigned'];
-    const EXECS = ['Deepak', 'Jyoti', 'Manish Singh', 'Pradhuman', 'Rajnish', 'Shahid', '(not assigned)'];
+    const STORAGE_KEY = 'seo_ops_suite_v1';
+    const DEFAULT_NAV = [
+      { id: 'dashboard', label: 'Dashboard', icon: '📊' },
+      { id: 'lineup', label: 'Reporting Lineup', icon: '📋' },
+      { id: 'crm', label: 'Projects CRM', icon: '🗂️' },
+      { id: 'calendar', label: 'Calendar & Deliverables', icon: '📅' },
+      { id: 'templates', label: 'Email Templates', icon: '✉️' },
+      { id: 'workflow', label: 'Workflow Builder', icon: '⚙️' },
+      { id: 'kpi', label: 'Executive KPI & Off-Page', icon: '📈' },
+    ];
 
-    const DEFAULT_DATA = {
-      projects: [
-        { id: "p1", domain: "scottbeallfit.com", pm: "Sam", exec: "Manish Singh", services: "SEO + SMO", kw: 15, status: "Red", cr: 7, dc: 16, mpr: 1, content: "5 (2 articles, 2 blogs, 1 PR)", nextAction: "Reply to Sam confirming 301 redirects; complete overdue on-page checklist", lifecycle: "Active", holdDate: "" },
-        { id: "p2", domain: "mozwebmedia.com", pm: "Patrick sir", exec: "Jyoti", services: "SEO", kw: 60, status: "Yellow", cr: 13, dc: 16, mpr: 2, content: "Per project condition", nextAction: "Follow up with Prateek Sir on 8 pending site fixes & GTM setup", lifecycle: "Active", holdDate: "" },
-        { id: "p3", domain: "careformehomecare.com", pm: "Shiv", exec: "Deepak", services: "SEO + GMB", kw: 10, status: "Yellow", cr: 13, dc: 23, mpr: 7, content: "1 art, 1 blog, 1 PR + 13 GMB", nextAction: "Off-page work finish before 23 Dec DC report", lifecycle: "Active", holdDate: "" },
-        { id: "p4", domain: "groutmastertampa.com", pm: "Shiv", exec: "Deepak", services: "SEO + SMO", kw: 10, status: "Green", cr: 18, dc: 22, mpr: 8, content: "3 (1 art, 1 blog, 1 PR)", nextAction: "Work Hold on DC prep — confirm resume date with Shiv", lifecycle: "Closed", holdDate: "2026-12-14" },
-        { id: "p5", domain: "mountainhighstretchandwellness.com", pm: "Sam", exec: "Manish Singh", services: "SEO", kw: 10, status: "Green", cr: 25, dc: 5, mpr: 19, content: "3 (1 art, 1 blog, 1 PR)", nextAction: "MPR due 18 Dec — send to Sam CC Rupali Mam + Patrick Sir", lifecycle: "Active", holdDate: "" },
-        { id: "p6", domain: "corksandcaps.auction", pm: "Sam", exec: "Rajnish", services: "SEO + SMO + GMB + AEO + GEO 40 kws", kw: 10, status: "Yellow", cr: 2, dc: 10, mpr: 25, content: "3 (1 art, 1 blog, 1 PR)", nextAction: "Complete GMB setup for new profiles; prep 25 Dec MPR", lifecycle: "Active", holdDate: "" },
-        { id: "p7", domain: "carolinaeliteevents.com", pm: "Steve", exec: "Shahid", services: "SEO", kw: 20, status: "Red", cr: 2, dc: 12, mpr: 26, content: "5 (2 art, 2 blogs, 1 PR)", nextAction: "Project handover pending; MPR on Work Hold", lifecycle: "Closed", holdDate: "2026-12-17" },
-        { id: "p8", domain: "infinitycapitalfinance.com", pm: "Shiv", exec: "Pradhuman", services: "SEO", kw: 40, status: "Red", cr: 3, dc: 12, mpr: 26, content: "3 art, 3 blogs, 1 PR", nextAction: "3-4+ mo performance review; prep 25 Dec MPR", lifecycle: "Active", holdDate: "" },
-        { id: "p9", domain: "dustinwaller.com", pm: "Shiv", exec: "Manish Singh", services: "SEO", kw: 15, status: "Green", cr: 6, dc: 13, mpr: 27, content: "5 (2 art, 2 blogs, 1 PR)", nextAction: "Finish off-page by 22 Dec before 25 Dec MPR", lifecycle: "Active", holdDate: "" },
-        { id: "p10", domain: "northranchrvparkaz.com", pm: "Shiv", exec: "Rajnish", services: "SEO + SMO", kw: 10, status: "Green", cr: 4, dc: 13, mpr: 28, content: "3 (1 art, 1 blog, 1 PR)", nextAction: "Verify audit implementation before 28 Dec MPR", lifecycle: "Active", holdDate: "" },
-        { id: "p11", domain: "cbtdr.com", pm: "Sam", exec: "Pradhuman", services: "SEO", kw: 10, status: "Red", cr: 6, dc: 14, mpr: 29, content: "1 art, 1 blog", nextAction: "Recovery review (track re-crawl); prep 29 Dec MPR", lifecycle: "Active", holdDate: "" },
-        { id: "p12", domain: "teamworxmoving.com", pm: "Shiv", exec: "Rajnish", services: "SEO + AEO", kw: 15, status: "Yellow", cr: 29, dc: 8, mpr: 23, content: "5 (2 art, 2 blogs, 1 PR)", nextAction: "Off-page work finish before 23 Dec MPR", lifecycle: "Active", holdDate: "" }
-      ],
-      calendarTasks: [
-        { id: "c1", date: "2026-12-01", day: "Tue", task: "Monthly report (MPR) due", project: "scottbeallfit.com", pm: "Sam", executive: "Manish Singh", status: "Done" },
-        { id: "c2", date: "2026-12-02", day: "Wed", task: "Monthly report (MPR) due", project: "mozwebmedia.com", pm: "Patrick sir", executive: "Jyoti", status: "Done" },
-        { id: "c3", date: "2026-12-04", day: "Fri", task: "Send reporting lineup to Rupali Mam for approval", project: "All projects", pm: "-", executive: "-", status: "Done" },
-        { id: "c4", date: "2026-12-07", day: "Mon", task: "Monthly report (MPR) due", project: "careformehomecare.com", pm: "Shiv", executive: "Deepak", status: "Done" },
-        { id: "c5", date: "2026-12-08", day: "Tue", task: "Monthly report (MPR) due", project: "groutmastertampa.com", pm: "Shiv", executive: "Deepak", status: "Done" },
-        { id: "c6", date: "2026-12-11", day: "Fri", task: "Send reporting lineup to Rupali Mam for approval", project: "All projects", pm: "-", executive: "-", status: "Done" },
-        { id: "c7", date: "2026-12-14", day: "Mon", task: "Line up this week's content requests", project: "All projects", pm: "-", executive: "-", status: "Done" },
-        { id: "c8", date: "2026-12-16", day: "Wed", task: "15-day / DC report due", project: "mozwebmedia.com", pm: "Patrick sir", executive: "Jyoti", status: "Done" },
-        { id: "c9", date: "2026-12-16", day: "Wed", task: "GMB Setup for New Profiles", project: "corksandcaps.auction", pm: "Sam", executive: "Rajnish", status: "Work Hold" },
-        { id: "c10", date: "2026-12-17", day: "Thu", task: "GTM Setup", project: "mozwebmedia.com", pm: "Patrick sir", executive: "Jyoti", status: "Done" },
-        { id: "c11", date: "2026-12-17", day: "Thu", task: "Project Handover", project: "carolinaeliteevents.com", pm: "Steve", executive: "Shahid", status: "Pending" },
-        { id: "c12", date: "2026-12-18", day: "Fri", task: "Send reporting lineup to Rupali Mam for approval", project: "All projects", pm: "-", executive: "-", status: "Done" },
-        { id: "c13", date: "2026-12-18", day: "Fri", task: "Off-page work finished (2-3 days before DC)", project: "careformehomecare.com", pm: "Shiv", executive: "Deepak", status: "Done" },
-        { id: "c14", date: "2026-12-18", day: "Fri", task: "Off-page work finished (2-3 days before DC)", project: "groutmastertampa.com", pm: "Shiv", executive: "Deepak", status: "Work Hold" },
-        { id: "c15", date: "2026-12-18", day: "Fri", task: "Monthly report (MPR) due", project: "mountainhighstretchandwellness.com", pm: "Sam", executive: "Manish Singh", status: "Done" },
-        { id: "c16", date: "2026-12-18", day: "Fri", task: "Off-page work finished (2-3 days before MPR)", project: "teamworxmoving.com", pm: "Shiv", executive: "Rajnish", status: "Done" },
-        { id: "c17", date: "2026-12-21", day: "Mon", task: "On-page checklist due", project: "scottbeallfit.com", pm: "Sam", executive: "Manish Singh", status: "Done" },
-        { id: "c_d72gokq", date: "2026-12-21", day: "Mon", task: "Send Content Request (Mon–Sun CR dates)", project: "All projects", pm: "-", executive: "-", status: "Pending" },
-        { id: "c18", date: "2026-12-22", day: "Tue", task: "Off-page work finished (2-3 days before MPR)", project: "corksandcaps.auction", pm: "Sam", executive: "Rajnish", status: "Done" },
-        { id: "c19", date: "2026-12-22", day: "Tue", task: "Off-page work finished (2-3 days before MPR)", project: "dustinwaller.com", pm: "Shiv", executive: "Manish Singh", status: "Done" },
-        { id: "c20", date: "2026-12-22", day: "Tue", task: "Off-page work finished (2-3 days before MPR)", project: "infinitycapitalfinance.com", pm: "Shiv", executive: "Pradhuman", status: "Done" },
-        { id: "c21", date: "2026-12-21", day: "Mon", task: "15-day / DC report due", project: "careformehomecare.com", pm: "Shiv", executive: "Deepak", status: "Upcoming" },
-        { id: "c22", date: "2026-12-23", day: "Wed", task: "Monthly report (MPR) due", project: "teamworxmoving.com", pm: "Shiv", executive: "Rajnish", status: "Upcoming" },
-        { id: "c23", date: "2026-12-24", day: "Thu", task: "Monthly report (MPR) due", project: "corksandcaps.auction", pm: "Sam", executive: "Rajnish", status: "Upcoming" },
-        { id: "c24", date: "2026-12-23", day: "Wed", task: "Monthly report (MPR) due", project: "dustinwaller.com", pm: "Shiv", executive: "Manish Singh", status: "Upcoming" },
-        { id: "c25", date: "2026-12-22", day: "Tue", task: "Monthly report (MPR) due", project: "infinitycapitalfinance.com", pm: "Shiv", executive: "Pradhuman", status: "Upcoming" },
-        { id: "c26", date: "2026-12-28", day: "Mon", task: "Monthly report (MPR) due", project: "northranchrvparkaz.com", pm: "Shiv", executive: "Rajnish", status: "Upcoming" },
-        { id: "c27", date: "2026-12-29", day: "Tue", task: "Monthly report (MPR) due", project: "cbtdr.com", pm: "Sam", executive: "Pradhuman", status: "Upcoming" }
-      ],
-      lineupRows: [
-        { id: "l1", date: "2026-12-18", type: "MPR", domain: "mountainhighstretchandwellness.com", pm: "Sam", exec: "Manish Singh", status: "Done" },
-        { id: "l2", date: "2026-12-23", type: "DC Report", domain: "careformehomecare.com", pm: "Shiv", exec: "Deepak", status: "Upcoming" },
-        { id: "l3", date: "2026-12-23", type: "MPR", domain: "teamworxmoving.com", pm: "Shiv", exec: "Rajnish", status: "Upcoming" },
-        { id: "l4", date: "2026-12-25", type: "MPR", domain: "corksandcaps.auction", pm: "Sam", exec: "Rajnish", status: "Upcoming" },
-        { id: "l5", date: "2026-12-25", type: "MPR", domain: "dustinwaller.com", pm: "Shiv", exec: "Manish Singh", status: "Upcoming" },
-        { id: "l6", date: "2026-12-25", type: "MPR", domain: "infinitycapitalfinance.com", pm: "Shiv", exec: "Pradhuman", status: "Upcoming" },
-        { id: "l7", date: "2026-12-28", type: "MPR", domain: "northranchrvparkaz.com", pm: "Shiv", exec: "Rajnish", status: "Upcoming" },
-        { id: "l8", date: "2026-12-29", type: "MPR", domain: "cbtdr.com", pm: "Sam", exec: "Pradhuman", status: "Upcoming" }
-      ],
-      checklists: [
-        {
-          id: "wf1", name: "New Project Onboarding — Teamworx", projectDomain: "teamworxmoving.com",
-          steps: [
-            { id: "s1", text: "Ask PM for website login credentials (remind every 24h)", done: true },
-            { id: "s2", text: "Create off-page Gmail, update OFF-PAGE CREDENTIALS Drive & sheet", done: true },
-            { id: "s3", text: "Email executive off-page login + Off-Page Guidelines", done: true },
-            { id: "s4", text: "Check GA, GSC & Bing Webmaster Tools existence (48h)", done: true },
-            { id: "s5", text: "Request Analytics/GSC access at mozwebmediaanalytics@gmail.com", done: true },
-            { id: "s6", text: "Send keyword analysis report (within 24h)", done: true },
-            { id: "s7", text: "Start off-page work (Executive, within 24h)", done: true },
-            { id: "s8", text: "Send content request on keyword approval date", done: true },
-            { id: "s9", text: "Send initial file (ranking, meta content, URL mapping)", done: true },
-            { id: "s10", text: "Upload meta content & implement approved file", done: true },
-            { id: "s11", text: "Send web content request after initial file approval", done: false }
-          ]
-        }
-      ],
-      lastAlertDate: ""
+    const DEFAULT_ROSTER = {
+      executives: ['Rahul', 'Priya', 'Ankit', 'Neha'],
+      managers: ['Rupali Ma’am', 'Samir', 'Sumant'],
+      smo: ['SMO Team A', 'SMO Team B', '—'],
+      ppc: ['PPC Team A', 'PPC Team B', '—'],
     };
 
+    const DEFAULT_PROJECTS = [
+      { id: 'p1', name: 'careformehomecare.com', monthlyDay: 13, dcDay: null, type: 'SEO', manager: 'Rupali Ma’am', executive: 'Rahul', smo: 'SMO Team A', ppc: '—', status: 'Active' },
+      { id: 'p2', name: 'groutmastertampa.com', monthlyDay: 13, dcDay: 14, type: 'SEO', manager: 'Rupali Ma’am', executive: 'Priya', smo: 'SMO Team A', ppc: 'PPC Team A', status: 'Active' },
+      { id: 'p3', name: 'cbtdr.com', monthlyDay: null, dcDay: 10, type: 'SEO', manager: 'Samir', executive: 'Ankit', smo: 'SMO Team B', ppc: '—', status: 'Active' },
+      { id: 'p4', name: 'mountainhighstretchandwellness.com', monthlyDay: null, dcDay: 11, type: 'SEO', manager: 'Samir', executive: 'Neha', smo: 'SMO Team A', ppc: '—', status: 'Active' },
+      { id: 'p5', name: 'infinitycapitalfinance.com', monthlyDay: null, dcDay: 11, type: 'SEO', manager: 'Rupali Ma’am', executive: 'Rahul', smo: '—', ppc: 'PPC Team A', status: 'Active' },
+      { id: 'p6', name: 'carolinaeliteevents.com', monthlyDay: null, dcDay: 12, type: 'SEO', manager: 'Rupali Ma’am', executive: 'Priya', smo: 'SMO Team B', ppc: '—', status: 'Active' },
+      { id: 'p7', name: 'dustinwaller.com', monthlyDay: null, dcDay: 12, type: 'SEO', manager: 'Sumant', executive: 'Ankit', smo: '—', ppc: '—', status: 'Active' },
+      { id: 'p8', name: 'northranchrvparkaz.com', monthlyDay: null, dcDay: 13, type: 'SEO', manager: 'Sumant', executive: 'Neha', smo: 'SMO Team A', ppc: '—', status: 'Active' },
+      { id: 'p9', name: 'corksandcaps.auction', monthlyDay: null, dcDay: 14, type: 'SEO', manager: 'Samir', executive: 'Rahul', smo: 'SMO Team B', ppc: 'PPC Team B', status: 'Active' },
+    ];
+
+    function isoOffset(days) {
+      const d = new Date();
+      d.setHours(0, 0, 0, 0);
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function todayISO() { return isoOffset(0); }
+
+    const DEFAULT_TASKS = [
+      { id: 't1', project: 'cbtdr.com', title: 'On-page meta audit & Rank Math check', date: isoOffset(-2), status: 'Pending', reminder: false },
+      { id: 't2', project: 'groutmastertampa.com', title: 'DC report preparation', date: isoOffset(-1), status: 'Upcoming', reminder: false },
+      { id: 't3', project: 'careformehomecare.com', title: 'Monthly keyword ranking export', date: isoOffset(0), status: 'Pending', reminder: false },
+      { id: 't4', project: 'corksandcaps.auction', title: 'Press release approval follow-up', date: isoOffset(2), status: 'Upcoming', reminder: true },
+      { id: 't5', project: 'dustinwaller.com', title: 'Client awaiting backlink sheet', date: isoOffset(-3), status: 'On Hold', reminder: false },
+    ];
+
     let state = loadState();
-    let currentTab = 'dashboard';
+    let activeView = 'dashboard';
+    let reorderMode = false;
+    let draftNavOrder = [];
+    let draggedNavId = null;
+    let calendarTab = 'pending'; // 'pending' | 'all'
+    let showCompletedInAll = false;
+    let calendarViewMode = 'grouped'; // 'grouped' | 'table'
+    let pendingReminderTaskId = null;
+    let reminderCallbackSelect = null;
+    let lineupOverrides = {
+      from: '2026-12-07',
+      to: '2026-12-14',
+      providedDate: '2026-12-14',
+      includePaused: false,
+      excludedIds: [],
+    };
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
-      } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (raw) return {
+          navOrder: raw.navOrder || DEFAULT_NAV.map(n => n.id),
+          roster: { ...DEFAULT_ROSTER, ...(raw.roster || {}) },
+          projects: raw.projects || DEFAULT_PROJECTS,
+          tasks: raw.tasks || DEFAULT_TASKS,
+        };
+      } catch {}
+      return {
+        navOrder: DEFAULT_NAV.map(n => n.id),
+        roster: structuredClone(DEFAULT_ROSTER),
+        projects: structuredClone(DEFAULT_PROJECTS),
+        tasks: structuredClone(DEFAULT_TASKS),
+      };
     }
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateBadges();
     }
 
-    function todayISO() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, '0');
-      const day = String(d.getDate()).padStart(2, '0');
-      return `${y}-${m}-${day}`;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2600);
     }
 
-    function isSuppressed(domain, dateStr) {
-      const p = state.projects.find(x => x.domain.toLowerCase() === String(domain || '').toLowerCase());
-      if (!p || p.lifecycle === 'Active' || !p.holdDate) return false;
-      return dateStr >= p.holdDate;
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
     }
 
-    function ensureWeeklyMondayCRTask() {
-      const now = new Date();
-      const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon
-      const diffToMon = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const mon = new Date(now);
-      mon.setDate(now.getDate() + diffToMon);
-      const monStr = mon.toISOString().slice(0, 10);
+    function formatShortDate(iso) {
+      const d = parseISO(iso);
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${String(d.getDate()).padStart(2,'0')} ${months[d.getMonth()]} ${String(d.getFullYear()).slice(-2)}`;
+    }
 
-      const exists = state.calendarTasks.some(t => t.date === monStr && t.task.toLowerCase().includes('content request'));
-      if (!exists) {
-        const crDays = [];
-        for (let i = 0; i < 7; i++) {
-          const d = new Date(mon);
-          d.setDate(mon.getDate() + i);
-          crDays.push(d.getDate());
-        }
-        const matching = state.projects
-          .filter(p => p.lifecycle === 'Active' && crDays.includes(Number(p.cr)))
-          .map(p => `${p.domain} (CR: ${p.cr})`);
-        state.calendarTasks.push({
-          id: 'cr_auto_' + monStr,
-          date: monStr,
-          day: 'Mon',
-          task: matching.length
-            ? `Send Content Requests (Mon–Sun CRs): ${matching.join(', ')}`
-            : 'Send Content Requests (Mon–Sun CRs): None due this week',
-          project: 'All projects',
-          pm: '-',
-          executive: '-',
-          status: 'Pending'
+    function daysDiffFromToday(iso) {
+      const t = parseISO(todayISO());
+      const d = parseISO(iso);
+      return Math.max(0, Math.round((t - d) / 86400000));
+    }
+
+    function isCarriedOver(task) {
+      if (task.status === 'Done' || task.status === 'On Hold' || task.status === 'Closed') return false;
+      return task.date < todayISO();
+    }
+
+    function getEffectiveDate(task) {
+      return isCarriedOver(task) ? todayISO() : task.date;
+    }
+
+    function getPendingTasks() {
+      return state.tasks.filter(t => t.status === 'Pending' || t.status === 'Upcoming');
+    }
+
+    function updateBadges() {
+      const count = getPendingTasks().length;
+      const mb = document.getElementById('mobilePendingBadge');
+      if (mb) mb.textContent = `${count} pending`;
+    }
+
+    // Sidebar & Reorder
+    function renderNav() {
+      const ids = reorderMode ? draftNavOrder : state.navOrder;
+      const map = Object.fromEntries(DEFAULT_NAV.map(n => [n.id, n]));
+      const nav = document.getElementById('navMenu');
+      nav.innerHTML = ids.map((id, idx) => {
+        const item = map[id];
+        if (!item) return '';
+        const active = item.id === activeView && !reorderMode;
+        return `
+          <div draggable="${reorderMode}" data-nav-id="${item.id}"
+            class="nav-item flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm transition cursor-pointer ${
+              active ? 'bg-indigo-600 text-white font-medium' : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            } ${reorderMode ? 'border border-dashed border-slate-600 bg-slate-800/70' : ''}">
+            <button onclick="selectView('${item.id}')" class="flex items-center gap-2.5 flex-1 text-left min-w-0">
+              <span>${item.icon}</span>
+              <span class="truncate">${item.label}</span>
+            </button>
+            ${reorderMode ? `
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="moveNav('${item.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-xs">▲</button>
+                <button type="button" onclick="moveNav('${item.id}', 1)" ${idx === ids.length - 1 ? 'disabled' : ''} class="px-1.5 py-0.5 rounded bg-slate-700 hover:bg-slate-600 disabled:opacity-30 text-xs">▼</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      if (reorderMode) {
+        nav.querySelectorAll('.nav-item').forEach(el => {
+          el.addEventListener('dragstart', () => { draggedNavId = el.dataset.navId; el.classList.add('opacity-50'); });
+          el.addEventListener('dragend', () => { draggedNavId = null; el.classList.remove('opacity-50'); });
+          el.addEventListener('dragover', e => e.preventDefault());
+          el.addEventListener('drop', () => {
+            const targetId = el.dataset.navId;
+            if (!draggedNavId || draggedNavId === targetId) return;
+            const from = draftNavOrder.indexOf(draggedNavId);
+            const to = draftNavOrder.indexOf(targetId);
+            draftNavOrder.splice(from, 1);
+            draftNavOrder.splice(to, 0, draggedNavId);
+            renderNav();
+          });
         });
-        saveState();
       }
     }
 
-    function buildEodText() {
-      const tStr = todayISO();
-      const todays = state.calendarTasks.filter(t => t.date === tStr && !isSuppressed(t.project, t.date));
-      const done = todays.filter(t => t.status === 'Done');
-      const pending = todays.filter(t => t.status !== 'Done' && t.status !== 'Work Hold');
-      return [
-        `SEO EOD Work Report — ${tStr}`,
-        ``,
-        `COMPLETED TODAY (${done.length}):`,
-        ...(done.length ? done.map(x => `- ${x.task} (${x.project})`) : ['- None logged']),
-        ``,
-        `PENDING (${pending.length}):`,
-        ...(pending.length ? pending.map(x => `- ${x.task} (${x.project}) [${x.status}]`) : ['- All tasks completed!']),
-        ``,
-        `Sent to: ${REPORT_EMAIL}`
-      ].join('\n');
+    function moveNav(id, delta) {
+      const i = draftNavOrder.indexOf(id);
+      const j = i + delta;
+      if (i < 0 || j < 0 || j >= draftNavOrder.length) return;
+      [draftNavOrder[i], draftNavOrder[j]] = [draftNavOrder[j], draftNavOrder[i]];
+      renderNav();
     }
 
-    function showPendingPopup() {
-      const tStr = todayISO();
-      const pending = state.calendarTasks.filter(t => t.date === tStr && t.status !== 'Done' && t.status !== 'Work Hold' && !isSuppressed(t.project, t.date));
-      const bodyEl = document.getElementById('alertBody');
-      if (pending.length === 0) {
-        bodyEl.innerHTML = `<p class="text-emerald-700 font-medium">No pending tasks remaining for today (${tStr}). Great job!</p>`;
-      } else {
-        bodyEl.innerHTML = `<p class="font-semibold text-slate-900">${pending.length} task(s) still pending for ${tStr}:</p><ul class="list-disc pl-5 space-y-1">` +
-          pending.map(t => `<li><span class="font-medium">${t.task}</span> — ${t.project} (${t.status})</li>`).join('') + `</ul>`;
+    function selectView(id) {
+      if (reorderMode) return;
+      activeView = id;
+      closeMobileSidebar();
+      renderNav();
+      renderView();
+    }
+
+    function openMobileSidebar() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.remove('hidden');
+    }
+
+    function closeMobileSidebar() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('sidebarBackdrop').classList.add('hidden');
+    }
+
+    // Status Dropdown + Reminder Flow
+    function renderStatusSelect(task) {
+      const current = task.status === 'Upcoming' && task.reminder ? 'Reminder' : task.status;
+      return `
+        <select data-task-id="${task.id}" onchange="handleStatusChange(this, '${task.id}')"
+          class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800">
+          <option value="Pending" ${task.status === 'Pending' ? 'selected' : ''}>Pending</option>
+          <option value="Upcoming" ${task.status === 'Upcoming' && !task.reminder ? 'selected' : ''}>Upcoming</option>
+          <option value="On Hold" ${task.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+          <option value="Done" ${task.status === 'Done' ? 'selected' : ''}>Done</option>
+          <option value="Set Reminder" ${current === 'Reminder' ? '' : ''}>Set Reminder</option>
+        </select>
+      `;
+    }
+
+    function handleStatusChange(selectEl, taskId) {
+      const val = selectEl.value;
+      const task = state.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      if (val === 'Set Reminder') {
+        const prevStatus = task.status;
+        const prevReminder = !!task.reminder;
+        pendingReminderTaskId = taskId;
+        reminderCallbackSelect = () => {
+          selectEl.value = task.status;
+          if (prevStatus === task.status && prevReminder === task.reminder) return;
+        };
+        document.getElementById('reminderTaskLabel').textContent = `${task.project} — ${task.title}`;
+        document.getElementById('reminderDateInput').value = isoOffset(1);
+        document.getElementById('reminderDateInput').min = todayISO();
+        document.getElementById('reminderError').classList.add('hidden');
+        document.getElementById('reminderModal').classList.remove('hidden');
+        document.getElementById('reminderModal').classList.add('flex');
+        selectEl.value = task.status;
+        return;
       }
-      const reportText = buildEodText();
-      document.getElementById('btnMailtoEod').href = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent('SEO EOD Report - ' + tStr)}&body=${encodeURIComponent(reportText)}`;
-      document.getElementById('alertModal').classList.remove('hidden');
+
+      task.status = val;
+      task.reminder = false;
+      saveState();
+      renderView();
+      showToast(`Updated "${task.title}" to ${val}`);
     }
 
-    function start930PmWatcher() {
-      setInterval(() => {
-        const now = new Date();
-        const tStr = todayISO();
-        if (now.getHours() === 21 && now.getMinutes() >= 30 && state.lastAlertDate !== tStr) {
-          state.lastAlertDate = tStr;
-          saveState();
-          showPendingPopup();
+    function closeReminderModal(cancelled = true) {
+      document.getElementById('reminderModal').classList.add('hidden');
+      document.getElementById('reminderModal').classList.remove('flex');
+      if (cancelled && reminderCallbackSelect) reminderCallbackSelect();
+      pendingReminderTaskId = null;
+      reminderCallbackSelect = null;
+    }
+
+    function renderTaskTags(task) {
+      const tags = [];
+      if (task.status !== 'Done' && isCarriedOver(task)) {
+        const days = daysDiffFromToday(task.date);
+        tags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-100 text-rose-700 border border-rose-200">Pending since ${formatShortDate(task.date)} · ${days} ${days === 1 ? 'day' : 'days'}</span>`);
+      } else if (task.status === 'Upcoming' && task.reminder) {
+        tags.push(`<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-purple-100 text-purple-700 border border-purple-200">🔔 Reminder</span>`);
+      }
+      return tags.join(' ');
+    }
+
+    // Reporting Lineup Builder
+    function getLineupData() {
+      const from = lineupOverrides.from || '2026-12-07';
+      const to = lineupOverrides.to || '2026-12-14';
+      const fromD = parseISO(from);
+      const toD = parseISO(to);
+      const monthly = [];
+      const dc = [];
+
+      const activePool = state.projects.filter(p => {
+        if (lineupOverrides.includePaused) return true;
+        return p.status !== 'On Hold' && p.status !== 'Closed';
+      });
+
+      const inRange = (day) => {
+        if (!day) return false;
+        const cur = new Date(fromD);
+        cur.setHours(0, 0, 0, 0);
+        while (cur <= toD) {
+          if (cur.getDate() === Number(day)) return true;
+          cur.setDate(cur.getDate() + 1);
         }
-      }, 30000);
+        return false;
+      };
+
+      for (const p of activePool) {
+        if (inRange(p.monthlyDay)) {
+          monthly.push({
+            id: `${p.id}-M`,
+            projectId: p.id,
+            kind: 'Monthly',
+            project: p.name,
+            day: p.monthlyDay,
+            manager: p.manager,
+            executive: p.executive,
+            smo: p.smo,
+            ppc: p.ppc,
+            status: p.status,
+          });
+        }
+        if (inRange(p.dcDay)) {
+          dc.push({
+            id: `${p.id}-DC`,
+            projectId: p.id,
+            kind: '15-Day (DC)',
+            project: p.name,
+            day: p.dcDay,
+            manager: p.manager,
+            executive: p.executive,
+            smo: p.smo,
+            ppc: p.ppc,
+            status: p.status,
+          });
+        }
+      }
+
+      const allRows = [...monthly, ...dc].map(r => ({
+        ...r,
+        included: !lineupOverrides.excludedIds.includes(r.id),
+      }));
+
+      return { from, to, monthly: allRows.filter(r => r.kind === 'Monthly'), dc: allRows.filter(r => r.kind === '15-Day (DC)'), allRows };
     }
 
-    function statusBadge(s) {
-      const map = { Red: 'badge-red', Yellow: 'badge-yellow', Green: 'badge-green', Done: 'badge-green', Pending: 'badge-yellow', 'Work Hold': 'badge-gray', Upcoming: 'badge-blue', Active: 'badge-green', Closed: 'badge-red' };
-      return `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${map[s] || 'badge-gray'}">${s}</span>`;
-    }
+    function buildLineupEmailHTML() {
+      const { from, to, monthly, dc } = getLineupData();
+      const rangeLabel = `${formatShortDate(from)} to ${formatShortDate(to)}`;
+      const provided = formatShortDate(lineupOverrides.providedDate || to);
+      const mRows = monthly.filter(r => r.included);
+      const dRows = dc.filter(r => r.included);
 
-    function render() {
-      const app = document.getElementById('app');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('tab-active', b.dataset.tab === currentTab));
-      if (currentTab === 'dashboard') renderDashboard(app);
-      else if (currentTab === 'projects') renderProjects(app);
-      else if (currentTab === 'calendar') renderCalendar(app);
-      else if (currentTab === 'lineup') renderLineup(app);
-      else if (currentTab === 'workflows') renderWorkflows(app);
-      else if (currentTab === 'emails') renderEmails(app);
-      else if (currentTab === 'automation') renderAutomation(app);
-    }
-
-    function renderDashboard(el) {
-      const activeProjects = state.projects.filter(p => p.lifecycle === 'Active');
-      const closedProjects = state.projects.filter(p => p.lifecycle !== 'Active');
-      const tStr = todayISO();
-      const todays = state.calendarTasks.filter(t => t.date === tStr && !isSuppressed(t.project, t.date));
-      const pendingAll = state.calendarTasks.filter(t => (t.status === 'Pending' || t.status === 'Upcoming') && !isSuppressed(t.project, t.date)).sort((a,b) => a.date.localeCompare(b.date)).slice(0, 8);
-
-      el.innerHTML = `
-        <div class="flex flex-wrap justify-between items-center gap-3">
-          <div>
-            <h2 class="text-2xl font-bold text-slate-900">Dashboard Overview</h2>
-            <p class="text-xs text-slate-500">Always CC Rupali Mam (+ Patrick Sir on MPR) • Daily 9:30 PM alert enabled</p>
-          </div>
-          <div class="text-xs bg-white border px-3 py-1.5 rounded-lg font-medium text-slate-700">Today: ${tStr}</div>
-        </div>
-
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Active Projects</div><div class="text-2xl font-bold mt-1">${activeProjects.length}</div></div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Red Priority</div><div class="text-2xl font-bold text-red-600 mt-1">${activeProjects.filter(p => p.status === 'Red').length}</div></div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Hold / Closed</div><div class="text-2xl font-bold text-slate-500 mt-1">${closedProjects.length}</div></div>
-          <div class="bg-white p-4 rounded-xl border border-slate-200"><div class="text-xs text-slate-500">Today's Tasks</div><div class="text-2xl font-bold text-blue-600 mt-1">${todays.length}</div></div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-5 py-3 border-b bg-slate-50 flex justify-between items-center">
-            <h3 class="font-semibold text-sm">Today's Tasks & Deliverables (${tStr})</h3>
-            <button onclick="openAddTaskModal()" class="text-xs bg-slate-900 text-white px-3 py-1.5 rounded-lg">+ Add Task</button>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="text-sm text-left">
-              <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
-                <tr><th class="px-4 py-2.5">Task</th><th class="px-4 py-2.5">Project</th><th class="px-4 py-2.5">PM</th><th class="px-4 py-2.5">Executive</th><th class="px-4 py-2.5">Status</th></tr>
-              </thead>
-              <tbody class="divide-y">
-                ${todays.length ? todays.map(t => `
-                  <tr>
-                    <td class="px-4 py-2.5 font-medium">${t.task}</td>
-                    <td class="px-4 py-2.5 text-slate-600">${t.project}</td>
-                    <td class="px-4 py-2.5">${t.pm}</td>
-                    <td class="px-4 py-2.5">${t.executive}</td>
-                    <td class="px-4 py-2.5">
-                      <select onchange="updateTaskStatus('${t.id}', this.value)" class="border rounded px-2 py-1 text-xs">
-                        ${['Pending','Done','Upcoming','Work Hold'].map(s => `<option ${t.status===s?'selected':''}>${s}</option>`).join('')}
-                      </select>
-                    </td>
-                  </tr>
-                `).join('') : `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-400">No tasks scheduled for ${tStr}. Check Upcoming Deliverables below.</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
-          <div class="px-5 py-3 border-b bg-slate-50"><h3 class="font-semibold text-sm">Upcoming & Pending Deliverables</h3></div>
-          <div class="overflow-x-auto">
-            <table class="text-sm text-left">
-              <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
-                <tr><th class="px-4 py-2.5">Date</th><th class="px-4 py-2.5">Task</th><th class="px-4 py-2.5">Project</th><th class="px-4 py-2.5">Status</th></tr>
-              </thead>
-              <tbody class="divide-y">
-                ${pendingAll.map(t => `
-                  <tr>
-                    <td class="px-4 py-2.5 whitespace-nowrap font-mono text-xs">${t.date} (${t.day})</td>
-                    <td class="px-4 py-2.5 font-medium">${t.task}</td>
-                    <td class="px-4 py-2.5 text-slate-600">${t.project}</td>
-                    <td class="px-4 py-2.5">${statusBadge(t.status)}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderProjects(el) {
-      el.innerHTML = `
-        <div class="flex justify-between items-center">
-          <h2 class="text-2xl font-bold">Projects CRM</h2>
-          <button onclick="openAddProjectModal()" class="bg-slate-900 text-white text-xs px-4 py-2 rounded-lg font-medium">+ New Project</button>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table class="text-sm text-left min-w-[900px]">
-            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
+      const renderTable = (rows, heading) => `
+        <h3 style="margin:16px 0 6px;font-size:14px;color:#0f172a;">${heading} (${rangeLabel})</h3>
+        <table border="1" cellpadding="6" cellspacing="0" style="border-collapse:collapse;width:100%;font-size:12px;font-family:Arial,sans-serif;">
+          <thead>
+            <tr style="background:#f1f5f9;text-align:left;">
+              <th>Project</th><th>Day</th><th>Manager</th><th>Executive</th><th>SMO</th><th>PPC</th><th>Provided Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.length ? rows.map(r => `
               <tr>
-                <th class="px-3 py-3">Domain</th>
-                <th class="px-3 py-3">PM</th>
-                <th class="px-3 py-3">Executive</th>
-                <th class="px-3 py-3">Health</th>
-                <th class="px-3 py-3">CR / DC / MPR</th>
-                <th class="px-3 py-3">Lifecycle</th>
-                <th class="px-3 py-3">Hold Date</th>
+                <td>${r.project}</td><td>${r.day}</td><td>${r.manager}</td><td>${r.executive}</td><td>${r.smo}</td><td>${r.ppc}</td><td>${provided}</td>
               </tr>
-            </thead>
-            <tbody class="divide-y">
-              ${state.projects.map(p => `
-                <tr class="${p.lifecycle !== 'Active' ? 'bg-slate-50 opacity-75' : ''}">
-                  <td class="px-3 py-2.5 font-semibold text-slate-900">${p.domain}<div class="text-[11px] font-normal text-slate-500">${p.services} • ${p.kw} KW</div></td>
-                  <td class="px-3 py-2.5">
-                    <select onchange="updateProjectField('${p.id}','pm',this.value)" class="border rounded px-2 py-1 text-xs">
-                      ${PMS.map(pm => `<option ${p.pm===pm?'selected':''}>${pm}</option>`).join('')}
-                    </select>
-                  </td>
-                  <td class="px-3 py-2.5">
-                    <select onchange="updateProjectField('${p.id}','exec',this.value)" class="border rounded px-2 py-1 text-xs">
-                      ${EXECS.map(ex => `<option ${p.exec===ex?'selected':''}>${ex}</option>`).join('')}
-                    </select>
-                  </td>
-                  <td class="px-3 py-2.5">${statusBadge(p.status)}</td>
-                  <td class="px-3 py-2.5 font-mono text-xs">${p.cr} / ${p.dc} / ${p.mpr}</td>
-                  <td class="px-3 py-2.5">
-                    <select onchange="updateProjectField('${p.id}','lifecycle',this.value)" class="border rounded px-2 py-1 text-xs">
-                      ${['Active','On Hold','Closed'].map(l => `<option ${p.lifecycle===l?'selected':''}>${l}</option>`).join('')}
-                    </select>
-                  </td>
-                  <td class="px-3 py-2.5">
-                    <input type="date" value="${p.holdDate || ''}" onchange="updateProjectField('${p.id}','holdDate',this.value)" class="border rounded px-2 py-1 text-xs" />
-                  </td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
+            `).join('') : `<tr><td colspan="7" style="color:#64748b;">No projects in range.</td></tr>`}
+          </tbody>
+        </table>
+      `;
+
+      return `
+        <div style="font-family:Arial,sans-serif;font-size:13px;color:#0f172a;">
+          <p>Hello Ma’am,</p>
+          <p>Please find below the reporting lineup for <strong>${rangeLabel}</strong>:</p>
+          ${renderTable(mRows, 'Monthly Reporting')}
+          ${renderTable(dRows, '15-Day (DC) Reporting')}
+          <p style="margin-top:16px;">Regards,<br/>Kirti Munjal / SEO Manager</p>
         </div>
       `;
     }
 
-    function renderCalendar(el) {
-      const sorted = [...state.calendarTasks].sort((a,b) => a.date.localeCompare(b.date));
-      el.innerHTML = `
-        <div class="flex justify-between items-center">
-          <h2 class="text-2xl font-bold">Calendar & Deliverables</h2>
-          <button onclick="openAddTaskModal()" class="bg-slate-900 text-white text-xs px-4 py-2 rounded-lg font-medium">+ Add Deliverable</button>
-        </div>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table class="text-sm text-left min-w-[780px]">
-            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
-              <tr><th class="px-3 py-3">Date</th><th class="px-3 py-3">Task</th><th class="px-3 py-3">Project</th><th class="px-3 py-3">PM</th><th class="px-3 py-3">Executive</th><th class="px-3 py-3">Status</th></tr>
-            </thead>
-            <tbody class="divide-y">
-              ${sorted.map(t => {
-                const sup = isSuppressed(t.project, t.date);
-                return `
-                  <tr class="${sup ? 'bg-slate-100 text-slate-400 line-through' : ''}">
-                    <td class="px-3 py-2 font-mono text-xs whitespace-nowrap">${t.date} (${t.day})</td>
-                    <td class="px-3 py-2 font-medium">${t.task}</td>
-                    <td class="px-3 py-2">${t.project}</td>
-                    <td class="px-3 py-2">${t.pm}</td>
-                    <td class="px-3 py-2">${t.executive}</td>
-                    <td class="px-3 py-2">
-                      <select onchange="updateTaskStatus('${t.id}', this.value)" class="border rounded px-2 py-1 text-xs">
-                        ${['Done','Pending','Upcoming','Work Hold'].map(s => `<option ${t.status===s?'selected':''}>${s}</option>`).join('')}
-                      </select>
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+    function buildLineupPlainText() {
+      const { from, to, monthly, dc } = getLineupData();
+      const rangeLabel = `${formatShortDate(from)} to ${formatShortDate(to)}`;
+      const provided = formatShortDate(lineupOverrides.providedDate || to);
+      const lines = [
+        'Hello Ma’am,',
+        `Reporting Lineup (${rangeLabel})`,
+        '',
+        'Monthly Reporting',
+        'Project\tDay\tManager\tExecutive\tSMO\tPPC\tProvided Date',
+        ...monthly.filter(r => r.included).map(r => `${r.project}\t${r.day}\t${r.manager}\t${r.executive}\t${r.smo}\t${r.ppc}\t${provided}`),
+        '',
+        '15-Day (DC) Reporting',
+        'Project\tDay\tManager\tExecutive\tSMO\tPPC\tProvided Date',
+        ...dc.filter(r => r.included).map(r => `${r.project}\t${r.day}\t${r.manager}\t${r.executive}\t${r.smo}\t${r.ppc}\t${provided}`),
+        '',
+        'Kirti Munjal / SEO Manager',
+      ];
+      return lines.join('\n');
     }
 
-    function renderLineup(el) {
-      const rows = state.lineupRows.filter(r => !isSuppressed(r.domain, r.date));
-      el.innerHTML = `
-        <h2 class="text-2xl font-bold">Reporting Lineup</h2>
-        <div class="bg-white rounded-xl border border-slate-200 overflow-x-auto">
-          <table class="text-sm text-left">
-            <thead class="bg-slate-50 text-xs text-slate-500 uppercase border-b">
-              <tr><th class="px-4 py-3">Date</th><th class="px-4 py-3">Type</th><th class="px-4 py-3">Project</th><th class="px-4 py-3">PM</th><th class="px-4 py-3">Executive</th><th class="px-4 py-3">Status</th></tr>
-            </thead>
-            <tbody class="divide-y">
-              ${rows.map(r => `
-                <tr>
-                  <td class="px-4 py-2.5 font-mono text-xs">${r.date}</td>
-                  <td class="px-4 py-2.5 font-semibold">${r.type}</td>
-                  <td class="px-4 py-2.5">${r.domain}</td>
-                  <td class="px-4 py-2.5">${r.pm}</td>
-                  <td class="px-4 py-2.5">${r.exec}</td>
-                  <td class="px-4 py-2.5">${statusBadge(r.status)}</td>
-                </tr>
-              `).join('')}
-            </tbody>
-          </table>
-        </div>
-      `;
+    function copyLineupEmailHTML() {
+      const html = buildLineupEmailHTML();
+      const plain = buildLineupPlainText();
+      if (navigator.clipboard && window.ClipboardItem) {
+        const item = new ClipboardItem({
+          'text/html': new Blob([html], { type: 'text/html' }),
+          'text/plain': new Blob([plain], { type: 'text/plain' }),
+        });
+        navigator.clipboard.write([item]).then(() => showToast('Copied email with HTML tables')).catch(() => fallbackCopy(plain));
+      } else {
+        fallbackCopy(plain);
+      }
     }
 
-    function renderWorkflows(el) {
-      el.innerHTML = `
-        <h2 class="text-2xl font-bold">Workflow Checklists</h2>
-        <div class="space-y-4">
-          ${state.checklists.map(wf => `
-            <div class="bg-white rounded-xl border border-slate-200 p-5">
-              <div class="font-bold text-base mb-3">${wf.name} <span class="text-xs font-normal text-slate-500">(${wf.projectDomain})</span></div>
-              <div class="space-y-2">
-                ${wf.steps.map(s => `
-                  <label class="flex items-center gap-2.5 text-sm cursor-pointer">
-                    <input type="checkbox" ${s.done?'checked':''} onchange="toggleStep('${wf.id}','${s.id}')" class="rounded" />
-                    <span class="${s.done?'line-through text-slate-400':''}">${s.text}</span>
-                  </label>
+    function fallbackCopy(text) {
+      navigator.clipboard?.writeText(text);
+      showToast('Copied to clipboard');
+    }
+
+    // Views
+    function renderView() {
+      const container = document.getElementById('viewContainer');
+      if (activeView === 'dashboard') container.innerHTML = renderDashboard();
+      else if (activeView === 'lineup') container.innerHTML = renderLineupPage();
+      else if (activeView === 'crm') container.innerHTML = renderCrmPage();
+      else if (activeView === 'calendar') container.innerHTML = renderCalendarPage();
+      else if (activeView === 'templates') container.innerHTML = renderTemplatesPage();
+      else if (activeView === 'workflow') container.innerHTML = renderWorkflowPage();
+      else if (activeView === 'kpi') container.innerHTML = renderKpiPage();
+    }
+
+    function renderDashboard() {
+      const todayTasks = state.tasks.filter(t => t.status !== 'Done' && getEffectiveDate(t) === todayISO());
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">Dashboard</h1>
+              <p class="text-xs text-slate-500">Today: ${formatShortDate(todayISO())} · Carried-over pending tasks appear automatically.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openProjectModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium">+ Add Project</button>
+              <button onclick="openRosterModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-medium">+ Add Executive / PM</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Active Projects</div>
+              <div class="text-2xl font-bold mt-1">${state.projects.filter(p => p.status === 'Active').length}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Today’s Tasks</div>
+              <div class="text-2xl font-bold mt-1">${todayTasks.length}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">Pending / Upcoming</div>
+              <div class="text-2xl font-bold mt-1">${getPendingTasks().length}</div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 border border-slate-200">
+              <div class="text-xs text-slate-500">On Hold / Closed</div>
+              <div class="text-2xl font-bold mt-1">${state.projects.filter(p => p.status !== 'Active').length}</div>
+            </div>
+          </div>
+
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <h2 class="text-base font-semibold text-slate-900">Today’s Tasks</h2>
+            ${todayTasks.length ? `
+              <div class="divide-y divide-slate-100">
+                ${todayTasks.map(t => `
+                  <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="space-y-1">
+                      <div class="text-sm font-medium text-slate-900">${t.title} <span class="text-xs text-slate-500">(${t.project})</span></div>
+                      <div class="flex flex-wrap items-center gap-2">${renderTaskTags(t)}</div>
+                    </div>
+                    <div class="flex items-center gap-2">${renderStatusSelect(t)}</div>
+                  </div>
                 `).join('')}
               </div>
+            ` : `<p class="text-sm text-slate-500">No pending tasks for today.</p>`}
+          </section>
+        </div>
+      `;
+    }
+
+    function renderLineupPage() {
+      const { from, to, monthly, dc } = getLineupData();
+      const renderEditableRows = (rows) => rows.map(r => `
+        <tr class="border-t border-slate-100">
+          <td class="py-2 px-3 font-medium whitespace-nowrap">${r.project}</td>
+          <td class="py-2 px-3"><input type="number" min="1" max="31" value="${r.kind === 'Monthly' ? (state.projects.find(p=>p.id===r.projectId)?.monthlyDay ?? '') : (state.projects.find(p=>p.id===r.projectId)?.dcDay ?? '')}" onchange="syncProjectField('${r.projectId}', '${r.kind === 'Monthly' ? 'monthlyDay' : 'dcDay'}', this.value ? Number(this.value) : null)" class="w-16 rounded border border-slate-300 px-2 py-1 text-xs" /></td>
+          <td class="py-2 px-3">${renderRosterDropdown(r.projectId, 'manager', 'managers', r.manager)}</td>
+          <td class="py-2 px-3">${renderRosterDropdown(r.projectId, 'executive', 'executives', r.executive)}</td>
+          <td class="py-2 px-3">${renderRosterDropdown(r.projectId, 'smo', 'smo', r.smo)}</td>
+          <td class="py-2 px-3">${renderRosterDropdown(r.projectId, 'ppc', 'ppc', r.ppc)}</td>
+          <td class="py-2 px-3 text-xs text-slate-600">${r.kind}</td>
+        </tr>
+      `).join('');
+
+      const allAdjustRows = [...monthly, ...dc];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">Reporting Lineup</h1>
+              <p class="text-xs text-slate-500">Top edits sync live with Projects CRM. Bottom generates the lineup email.</p>
             </div>
-          `).join('')}
-        </div>
-      `;
-    }
-
-    function renderEmails(el) {
-      el.innerHTML = `
-        <h2 class="text-2xl font-bold">Email Templates</h2>
-        <div class="grid md:grid-cols-2 gap-4">
-          <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-2">
-            <div class="font-bold text-sm">Weekly Reporting Lineup (To: Rupali Mam)</div>
-            <pre class="text-xs bg-slate-50 p-3 rounded border whitespace-pre-wrap">Hello Ma'am,\n\nPlease find the Monthly Reporting Line Up for this week. Please check and suggest any changes.\n\nThanks,\nKirti</pre>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openProjectModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium">+ Add Project</button>
+              <button onclick="openRosterModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-medium">+ Add Executive / PM</button>
+            </div>
           </div>
-          <div class="bg-white p-5 rounded-xl border border-slate-200 space-y-2">
-            <div class="font-bold text-sm">Monthly Report (CC Rupali Mam + Patrick Sir)</div>
-            <pre class="text-xs bg-slate-50 p-3 rounded border whitespace-pre-wrap">Hi [PM name],\n\nPlease find the monthly report for [project] attached. Rankings were verified by me.\n\nThanks,\nKirti</pre>
-          </div>
+
+          <!-- Top Section: Synced Project Lineup -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3">
+            <h2 class="text-sm font-semibold text-slate-900">Project Reporting Schedule (Synced with CRM)</h2>
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr>
+                    <th class="py-2 px-3">Project</th><th class="py-2 px-3">Day</th><th class="py-2 px-3">Manager</th>
+                    <th class="py-2 px-3">Executive</th><th class="py-2 px-3">SMO</th><th class="py-2 px-3">PPC</th><th class="py-2 px-3">Cycle</th>
+                  </tr>
+                </thead>
+                <tbody>${renderEditableRows(allAdjustRows)}</tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Bottom Section: Email Generator -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">From</label>
+                <input type="date" value="${from}" onchange="lineupOverrides.from=this.value;lineupOverrides.providedDate=this.value;renderView();" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-600 mb-1">To</label>
+                <input type="date" value="${to}" onchange="lineupOverrides.to=this.value;lineupOverrides.providedDate=this.value;renderView();" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="applyLineupPreset('next_week')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Next week (Mon–Mon)</button>
+                <button onclick="applyLineupPreset('next_7')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">Next 7 days</button>
+                <button onclick="applyLineupPreset('this_month')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-medium">This month</button>
+                <button onclick="applyLineupPreset('dec_7_14')" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-medium">7–14 Dec Sample</button>
+              </div>
+              <label class="inline-flex items-center gap-2 text-xs text-slate-700 ml-auto">
+                <input type="checkbox" ${lineupOverrides.includePaused ? 'checked' : ''} onchange="lineupOverrides.includePaused=this.checked;renderView();" />
+                Include On Hold / Closed
+              </label>
+            </div>
+
+            <!-- Adjust this email panel -->
+            <details class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <summary class="text-xs font-semibold text-slate-800 cursor-pointer">Adjust this email</summary>
+              <div class="mt-3 space-y-3">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="font-medium text-slate-700">Provided Date:</span>
+                  <input type="date" value="${lineupOverrides.providedDate || to}" onchange="lineupOverrides.providedDate=this.value;renderView();" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1" />
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  ${allAdjustRows.map(r => `
+                    <label class="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
+                      <input type="checkbox" ${r.included ? 'checked' : ''} onchange="toggleLineupRow('${r.id}', this.checked)" />
+                      ${r.project} (${r.kind === 'Monthly' ? 'M' : 'DC'})
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+            </details>
+
+            <!-- Copy Actions -->
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copyLineupEmailHTML()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium">Copy Email (with tables)</button>
+              <button onclick="fallbackCopy(buildLineupPlainText())" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium">Copy Plain Text</button>
+              <button onclick="fallbackCopy('Reporting Lineup (${formatShortDate(from)} to ${formatShortDate(to)})')" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-medium">Copy Subject</button>
+            </div>
+
+            <!-- Email Preview -->
+            <div class="rounded-xl border border-slate-200 bg-white p-4 overflow-x-auto">
+              ${buildLineupEmailHTML()}
+            </div>
+          </section>
         </div>
       `;
     }
 
-    function renderAutomation(el) {
-      el.innerHTML = `
-        <h2 class="text-2xl font-bold">GitHub Actions Automation Status</h2>
-        <div class="bg-white p-6 rounded-xl border border-slate-200 space-y-3 text-sm">
-          <p>This repository includes <strong>GitHub Actions</strong> workflows that run automatically in the cloud even when your laptop is closed:</p>
-          <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
-            <li><strong>Every Monday (9:00 AM IST):</strong> Automatically scans <code>data/crm-data.json</code> for active projects whose CR date falls in that Monday–Sunday window and commits a new CR task.</li>
-            <li><strong>Daily (9:30 PM IST):</strong> Checks all pending tasks for the day and emails the EOD Work Report directly to <code>kirti.mozwebmedia@gmail.com</code> via Gmail SMTP.</li>
-          </ul>
-          <p class="text-xs text-slate-500 pt-2">Follow <strong>README.md</strong> in this ZIP to add your 2 GitHub Secrets (<code>GMAIL_USER</code> and <code>GMAIL_APP_PASSWORD</code>) after uploading to GitHub.</p>
-        </div>
+    function renderRosterDropdown(projectId, field, rosterKey, currentVal) {
+      const options = state.roster[rosterKey] || [];
+      return `
+        <select onchange="handleRosterSelect(this, '${projectId}', '${field}', '${rosterKey}')" class="rounded border border-slate-300 px-2 py-1 text-xs bg-white">
+          ${options.map(o => `<option value="${o}" ${o === currentVal ? 'selected' : ''}>${o}</option>`).join('')}
+          <option value="__ADD_NEW__">＋ Add new…</option>
+        </select>
       `;
     }
 
-    window.updateProjectField = function(id, field, value) {
-      const p = state.projects.find(x => x.id === id);
-      if (!p) return;
-      p[field] = value;
-      if (field === 'pm' || field === 'exec') {
-        state.calendarTasks.forEach(t => { if (t.project.toLowerCase() === p.domain.toLowerCase()) { if (field === 'pm') t.pm = value; if (field === 'exec') t.executive = value; } });
-        state.lineupRows.forEach(r => { if (r.domain.toLowerCase() === p.domain.toLowerCase()) { if (field === 'pm') r.pm = value; if (field === 'exec') r.exec = value; } });
+    function handleRosterSelect(selectEl, projectId, field, rosterKey) {
+      if (selectEl.value === '__ADD_NEW__') {
+        const name = prompt(`Enter new ${rosterKey} name:`);
+        if (name && name.trim()) {
+          const clean = name.trim();
+          if (!state.roster[rosterKey].includes(clean)) state.roster[rosterKey].push(clean);
+          syncProjectField(projectId, field, clean);
+        } else {
+          renderView();
+        }
+        return;
       }
+      syncProjectField(projectId, field, selectEl.value);
+    }
+
+    function syncProjectField(projectId, field, value) {
+      const proj = state.projects.find(p => p.id === projectId);
+      if (!proj) return;
+      proj[field] = value;
       saveState();
-      render();
-    };
+      renderView();
+      showToast('Synced across CRM & Lineup');
+    }
 
-    window.updateTaskStatus = function(id, status) {
-      const t = state.calendarTasks.find(x => x.id === id);
-      if (t) { t.status = status; saveState(); render(); }
-    };
+    function toggleLineupRow(rowId, included) {
+      if (included) lineupOverrides.excludedIds = lineupOverrides.excludedIds.filter(id => id !== rowId);
+      else if (!lineupOverrides.excludedIds.includes(rowId)) lineupOverrides.excludedIds.push(rowId);
+      renderView();
+    }
 
-    window.toggleStep = function(wfId, sId) {
-      const wf = state.checklists.find(x => x.id === wfId);
-      const st = wf && wf.steps.find(x => x.id === sId);
-      if (st) { st.done = !st.done; saveState(); render(); }
-    };
+    function applyLineupPreset(preset) {
+      if (preset === 'dec_7_14') {
+        lineupOverrides.from = '2026-12-07';
+        lineupOverrides.to = '2026-12-14';
+      } else if (preset === 'next_7') {
+        lineupOverrides.from = todayISO();
+        lineupOverrides.to = isoOffset(7);
+      } else if (preset === 'this_month') {
+        const d = new Date();
+        lineupOverrides.from = new Date(d.getFullYear(), d.getMonth(), 1).toISOString().slice(0, 10);
+        lineupOverrides.to = new Date(d.getFullYear(), d.getMonth() + 1, 0).toISOString().slice(0, 10);
+      } else if (preset === 'next_week') {
+        const d = new Date();
+        const day = d.getDay();
+        const diffToNextMon = ((8 - day) % 7) || 7;
+        const mon1 = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToNextMon);
+        const mon2 = new Date(mon1.getFullYear(), mon1.getMonth(), mon1.getDate() + 7);
+        lineupOverrides.from = mon1.toISOString().slice(0, 10);
+        lineupOverrides.to = mon2.toISOString().slice(0, 10);
+      }
+      lineupOverrides.providedDate = lineupOverrides.to;
+      renderView();
+    }
 
-    window.openAddTaskModal = function() {
-      document.getElementById('formModalTitle').textContent = 'Add Deliverable / Task';
-      document.getElementById('formModalBody').innerHTML = `
-        <form id="addTaskForm" class="space-y-3 text-sm">
-          <input name="date" type="date" value="${todayISO()}" required class="w-full border rounded px-3 py-2" />
-          <input name="task" placeholder="Task description" required class="w-full border rounded px-3 py-2" />
-          <input name="project" placeholder="Project domain or All projects" required class="w-full border rounded px-3 py-2" />
-          <select name="status" class="w-full border rounded px-3 py-2"><option>Pending</option><option>Upcoming</option><option>Done</option><option>Work Hold</option></select>
-          <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg font-medium">Save Task</button>
-        </form>`;
-      document.getElementById('formModal').classList.remove('hidden');
-      document.getElementById('addTaskForm').onsubmit = function(e) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        const dStr = fd.get('date');
-        const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-        state.calendarTasks.push({
-          id: 'c_' + Date.now(),
-          date: dStr,
-          day: days[new Date(dStr + 'T00:00:00').getDay()],
-          task: fd.get('task'),
-          project: fd.get('project'),
-          pm: '-', executive: '-',
-          status: fd.get('status')
-        });
-        saveState();
-        document.getElementById('formModal').classList.add('hidden');
-        render();
-      };
-    };
-
-    window.openAddProjectModal = function() {
-      document.getElementById('formModalTitle').textContent = 'Add New Project';
-      document.getElementById('formModalBody').innerHTML = `
-        <form id="addProjForm" class="space-y-3 text-sm">
-          <input name="domain" placeholder="Domain (e.g. example.com)" required class="w-full border rounded px-3 py-2" />
-          <select name="pm" class="w-full border rounded px-3 py-2">${PMS.map(x=>`<option>${x}</option>`).join('')}</select>
-          <select name="exec" class="w-full border rounded px-3 py-2">${EXECS.map(x=>`<option>${x}</option>`).join('')}</select>
-          <div class="grid grid-cols-3 gap-2">
-            <input name="cr" type="number" min="1" max="31" placeholder="CR Day" required class="border rounded px-2 py-2" />
-            <input name="dc" type="number" min="1" max="31" placeholder="DC Day" required class="border rounded px-2 py-2" />
-            <input name="mpr" type="number" min="1" max="31" placeholder="MPR Day" required class="border rounded px-2 py-2" />
+    function renderCrmPage() {
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">Projects CRM</h1>
+              <p class="text-xs text-slate-500">Lifecycle controls sync directly with Reporting Lineup.</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="openProjectModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-medium">+ Add Project</button>
+              <button onclick="openRosterModal()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-medium">+ Add Executive / PM</button>
+            </div>
           </div>
-          <button type="submit" class="w-full bg-slate-900 text-white py-2 rounded-lg font-medium">Create Project</button>
-        </form>`;
-      document.getElementById('formModal').classList.remove('hidden');
-      document.getElementById('addProjForm').onsubmit = function(e) {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        state.projects.push({
-          id: 'p_' + Date.now(), domain: fd.get('domain'), pm: fd.get('pm'), exec: fd.get('exec'),
-          services: 'SEO', kw: 10, status: 'Yellow',
-          cr: Number(fd.get('cr')), dc: Number(fd.get('dc')), mpr: Number(fd.get('mpr')),
-          content: '3 (1 art, 1 blog, 1 PR)', nextAction: 'New project onboarding', lifecycle: 'Active', holdDate: ''
-        });
-        saveState();
-        document.getElementById('formModal').classList.add('hidden');
-        render();
-      };
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+            <table class="min-w-full text-xs text-left">
+              <thead class="bg-slate-50 text-slate-600">
+                <tr>
+                  <th class="py-3 px-4">Project</th><th class="py-3 px-4">Monthly</th><th class="py-3 px-4">15-Day (DC)</th>
+                  <th class="py-3 px-4">Manager</th><th class="py-3 px-4">Executive</th><th class="py-3 px-4">SMO</th><th class="py-3 px-4">PPC</th><th class="py-3 px-4">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.projects.map(p => `
+                  <tr class="border-t border-slate-100">
+                    <td class="py-3 px-4 font-medium whitespace-nowrap">${p.name}</td>
+                    <td class="py-3 px-4">${p.monthlyDay ?? '—'}</td>
+                    <td class="py-3 px-4">${p.dcDay ?? '—'}</td>
+                    <td class="py-3 px-4">${p.manager}</td>
+                    <td class="py-3 px-4">${p.executive}</td>
+                    <td class="py-3 px-4">${p.smo}</td>
+                    <td class="py-3 px-4">${p.ppc}</td>
+                    <td class="py-3 px-4">
+                      <select onchange="syncProjectField('${p.id}', 'status', this.value)" class="rounded border border-slate-300 px-2 py-1 text-xs">
+                        <option value="Active" ${p.status === 'Active' ? 'selected' : ''}>Active</option>
+                        <option value="On Hold" ${p.status === 'On Hold' ? 'selected' : ''}>On Hold</option>
+                        <option value="Closed" ${p.status === 'Closed' ? 'selected' : ''}>Closed</option>
+                      </select>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCalendarPage() {
+      const pendingList = getPendingTasks();
+      const rows = calendarTab === 'pending'
+        ? pendingList
+        : state.tasks.filter(t => showCompletedInAll || t.status !== 'Done');
+
+      const grouped = {};
+      for (const t of rows) {
+        const effDate = getEffectiveDate(t);
+        grouped[effDate] = grouped[effDate] || [];
+        grouped[effDate].push(t);
+      }
+      const dates = Object.keys(grouped).sort();
+
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900">Calendar & Deliverables</h1>
+              <p class="text-xs text-slate-500">Opens on Pending Tasks; overdue items carry over to today.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="calendarTab='pending';renderView();" class="px-3.5 py-2 rounded-xl text-xs font-medium ${calendarTab === 'pending' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700'}">
+                Pending Tasks (${pendingList.length})
+              </button>
+              <button onclick="calendarTab='all';renderView();" class="px-3.5 py-2 rounded-xl text-xs font-medium ${calendarTab === 'all' ? 'bg-slate-900 text-white' : 'bg-white border border-slate-300 text-slate-700'}">
+                All Tasks
+              </button>
+              <button onclick="calendarViewMode = calendarViewMode === 'grouped' ? 'table' : 'grouped'; renderView();" class="px-3 py-2 rounded-xl bg-white border border-slate-300 text-xs font-medium">
+                View: ${calendarViewMode === 'grouped' ? 'Grouped' : 'Table'}
+              </button>
+            </div>
+          </div>
+
+          ${calendarTab === 'all' ? `
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 bg-white px-3 py-2 rounded-xl border border-slate-200">
+              <input type="checkbox" ${showCompletedInAll ? 'checked' : ''} onchange="showCompletedInAll=this.checked;renderView();" />
+              Show completed tasks
+            </label>
+          ` : ''}
+
+          ${calendarViewMode === 'grouped' ? `
+            <div class="space-y-4">
+              ${dates.length ? dates.map(d => `
+                <section class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                  <div class="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    ${d === todayISO() ? `Today · ${formatShortDate(d)}` : formatShortDate(d)}
+                  </div>
+                  <div class="divide-y divide-slate-100">
+                    ${grouped[d].map(t => `
+                      <div class="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="space-y-1">
+                          <div class="text-sm font-medium text-slate-900">${t.title} <span class="text-xs text-slate-500">(${t.project})</span></div>
+                          <div class="flex flex-wrap gap-1.5">${renderTaskTags(t)}</div>
+                        </div>
+                        <div class="flex items-center gap-2">${renderStatusSelect(t)}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </section>
+              `).join('') : `<div class="bg-white rounded-2xl border border-slate-200 p-6 text-sm text-slate-500">No tasks in this view.</div>`}
+            </div>
+          ` : `
+            <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto">
+              <table class="min-w-full text-xs text-left">
+                <thead class="bg-slate-50 text-slate-600">
+                  <tr><th class="py-3 px-4">Date</th><th class="py-3 px-4">Project</th><th class="py-3 px-4">Task</th><th class="py-3 px-4">Tags</th><th class="py-3 px-4">Status</th></tr>
+                </thead>
+                <tbody>
+                  ${rows.map(t => `
+                    <tr class="border-t border-slate-100">
+                      <td class="py-3 px-4 whitespace-nowrap">${formatShortDate(getEffectiveDate(t))}</td>
+                      <td class="py-3 px-4 whitespace-nowrap">${t.project}</td>
+                      <td class="py-3 px-4">${t.title}</td>
+                      <td class="py-3 px-4">${renderTaskTags(t)}</td>
+                      <td class="py-3 px-4">${renderStatusSelect(t)}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderTemplatesPage() {
+      const lineupText = buildLineupPlainText();
+      return `
+        <div class="space-y-4">
+          <h1 class="text-xl font-bold text-slate-900">Email Templates</h1>
+          <section class="bg-white rounded-2xl border border-slate-200 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-sm font-semibold text-slate-900">Weekly Reporting Lineup</h2>
+              <button onclick="copyLineupEmailHTML()" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-medium">Copy HTML Lineup</button>
+            </div>
+            <pre class="whitespace-pre-wrap text-xs bg-slate-50 border border-slate-200 rounded-xl p-4 text-slate-800">${lineupText}</pre>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderWorkflowPage() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+          <h1 class="text-lg font-bold">Workflow Builder</h1>
+          <p class="text-sm text-slate-600">Carry-over rule: Pending/Upcoming tasks before today move to today with an overdue tag until marked Done. On Hold tasks are excluded.</p>
+        </div>
+      `;
+    }
+
+    function renderKpiPage() {
+      return `
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 space-y-2">
+          <h1 class="text-lg font-bold">Executive KPI & Off-Page</h1>
+          <p class="text-sm text-slate-600">Tracking ${state.projects.length} projects across ${state.roster.managers.length} managers and ${state.roster.executives.length} executives.</p>
+        </div>
+      `;
+    }
+
+    // Modals
+    function populateRosterSelects() {
+      document.querySelectorAll('.roster-select').forEach(sel => {
+        const key = sel.dataset.roster;
+        const list = state.roster[key] || [];
+        sel.innerHTML = list.map(v => `<option value="${v}">${v}</option>`).join('') + `<option value="__ADD_NEW__">＋ Add new…</option>`;
+        sel.onchange = () => {
+          if (sel.value === '__ADD_NEW__') {
+            const name = prompt(`Add new ${key}:`);
+            if (name && name.trim()) {
+              const clean = name.trim();
+              if (!state.roster[key].includes(clean)) state.roster[key].push(clean);
+              saveState();
+              populateRosterSelects();
+              sel.value = clean;
+            } else {
+              sel.value = list[0] || '';
+            }
+          }
+        };
+      });
+    }
+
+    function openProjectModal() {
+      populateRosterSelects();
+      document.getElementById('projectForm').reset();
+      document.getElementById('projectModal').classList.remove('hidden');
+      document.getElementById('projectModal').classList.add('flex');
+    }
+
+    function closeProjectModal() {
+      document.getElementById('projectModal').classList.add('hidden');
+      document.getElementById('projectModal').classList.remove('flex');
+    }
+
+    function openRosterModal() {
+      const wrap = document.getElementById('rosterSections');
+      const labels = { executives: 'Executives', managers: 'Managers / PMs', smo: 'SMO Teams', ppc: 'PPC Teams' };
+      wrap.innerHTML = Object.keys(labels).map(k => `
+        <div class="border border-slate-200 rounded-xl p-3 space-y-2">
+          <div class="font-semibold text-slate-800">${labels[k]}</div>
+          <div class="flex gap-1.5">
+            <input id="rosterInput_${k}" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" placeholder="Add name..." />
+            <button type="button" onclick="addRosterItem('${k}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs">Add</button>
+          </div>
+          <ul class="space-y-1">
+            ${(state.roster[k] || []).map(item => `
+              <li class="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg">
+                <span>${item}</span>
+                <button type="button" onclick="removeRosterItem('${k}', '${item}')" class="text-rose-600 hover:underline">Remove</button>
+              </li>
+            `).join('')}
+          </ul>
+        </div>
+      `).join('');
+      document.getElementById('rosterModal').classList.remove('hidden');
+      document.getElementById('rosterModal').classList.add('flex');
+    }
+
+    function closeRosterModal() {
+      document.getElementById('rosterModal').classList.add('hidden');
+      document.getElementById('rosterModal').classList.remove('flex');
+      renderView();
+    }
+
+    function addRosterItem(key) {
+      const inp = document.getElementById(`rosterInput_${key}`);
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!state.roster[key].includes(val)) state.roster[key].push(val);
+      saveState();
+      openRosterModal();
+    }
+
+    function removeRosterItem(key, item) {
+      state.roster[key] = state.roster[key].filter(x => x !== item);
+      saveState();
+      openRosterModal();
+    }
+
+    // Event Wiring
+    document.getElementById('mobileMenuBtn').onclick = openMobileSidebar;
+    document.getElementById('closeSidebarBtn').onclick = closeMobileSidebar;
+    document.getElementById('sidebarBackdrop').onclick = closeMobileSidebar;
+
+    document.getElementById('reorderToggleBtn').onclick = () => {
+      reorderMode = true;
+      draftNavOrder = [...state.navOrder];
+      document.getElementById('reorderToggleBtn').classList.add('hidden');
+      document.getElementById('reorderDoneBtn').classList.remove('hidden');
+      document.getElementById('reorderResetBtn').classList.remove('hidden');
+      renderNav();
     };
 
-    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => { currentTab = btn.dataset.tab; render(); }));
-    document.getElementById('btnExport').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'seo-workflow-crm-backup.json';
-      a.click();
-    });
-    document.getElementById('importFile').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => { state = JSON.parse(reader.result); saveState(); render(); };
-      reader.readAsText(file);
-    });
-    document.getElementById('btnReset').addEventListener('click', () => {
-      if (confirm('Reset CRM to initial backup data?')) { state = JSON.parse(JSON.stringify(DEFAULT_DATA)); saveState(); render(); }
-    });
-    document.getElementById('btnTriggerAlert').addEventListener('click', showPendingPopup);
-    document.getElementById('closeAlertModal').addEventListener('click', () => document.getElementById('alertModal').classList.add('hidden'));
-    document.getElementById('closeFormModal').addEventListener('click', () => document.getElementById('formModal').classList.add('hidden'));
-    document.getElementById('btnCopyEod').addEventListener('click', () => {
-      navigator.clipboard.writeText(buildEodText());
-      alert('EOD report copied to clipboard!');
-    });
+    document.getElementById('reorderDoneBtn').onclick = () => {
+      state.navOrder = [...draftNavOrder];
+      reorderMode = false;
+      saveState();
+      document.getElementById('reorderToggleBtn').classList.remove('hidden');
+      document.getElementById('reorderDoneBtn').classList.add('hidden');
+      document.getElementById('reorderResetBtn').classList.add('hidden');
+      renderNav();
+      renderView();
+      showToast('Sidebar order saved');
+    };
 
-    ensureWeeklyMondayCRTask();
-    render();
-    start930PmWatcher();
+    document.getElementById('reorderResetBtn').onclick = () => {
+      draftNavOrder = DEFAULT_NAV.map(n => n.id);
+      renderNav();
+    };
+
+    document.getElementById('reminderCancelBtn').onclick = () => closeReminderModal(true);
+    document.getElementById('reminderCancelX').onclick = () => closeReminderModal(true);
+    document.getElementById('reminderSaveBtn').onclick = () => {
+      const picked = document.getElementById('reminderDateInput').value;
+      if (!picked || picked < todayISO()) {
+        document.getElementById('reminderError').classList.remove('hidden');
+        return;
+      }
+      const task = state.tasks.find(t => t.id === pendingReminderTaskId);
+      if (task) {
+        task.date = picked;
+        task.status = 'Upcoming';
+        task.reminder = true;
+        saveState();
+        showToast(`Reminder set for ${formatShortDate(picked)}`);
+      }
+      reminderCallbackSelect = null;
+      closeReminderModal(false);
+      renderView();
+    };
+
+    document.getElementById('projectForm').onsubmit = (e) => {
+      e.preventDefault();
+      const proj = {
+        id: 'p' + Date.now(),
+        name: document.getElementById('projName').value.trim(),
+        monthlyDay: document.getElementById('projMonthlyDay').value ? Number(document.getElementById('projMonthlyDay').value) : null,
+        dcDay: document.getElementById('projDcDay').value ? Number(document.getElementById('projDcDay').value) : null,
+        type: document.getElementById('projType').value.trim() || 'SEO',
+        status: document.getElementById('projStatus').value,
+        manager: document.getElementById('projManager').value,
+        executive: document.getElementById('projExecutive').value,
+        smo: document.getElementById('projSmo').value,
+        ppc: document.getElementById('projPpc').value,
+      };
+      state.projects.push(proj);
+      saveState();
+      closeProjectModal();
+      renderView();
+      showToast(`Added ${proj.name}`);
+    };
+
+    // Init
+    updateBadges();
+    renderNav();
+    renderView();
   </script>
 </body>
 </html>
