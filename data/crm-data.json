@@ -229,6 +229,16 @@
       "pm": "-",
       "executive": "-",
       "status": "Pending"
+    },
+    {
+      "id": "cr_auto_2026-12-28",
+      "date": "2026-12-28",
+      "day": "Mon",
+      "task": "Send Content Requests (Mon-Sun CRs): corksandcaps.auction (CR: 2), infinitycapitalfinance.com (CR: 3), teamworxmoving.com (CR: 29)",
+      "project": "All projects",
+      "pm": "-",
+      "executive": "-",
+      "status": "Pending"
     }
   ]
 }
